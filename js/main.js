@@ -123,13 +123,14 @@
         pointerMode = 'paint';
         activeStrokes = [];
         var br = NG.State.data.brush;
+        var strokeSeed = Math.floor(Math.random() * 99999) + 1;
         NG.State.getEditHandIndices().forEach(function (handIdx) {
           var stroke = {
             type: br.type,
             color: br.color,
             size: br.size,
             density: br.density,
-            seed: Math.floor(Math.random() * 99999) + 1,
+            seed: strokeSeed,
             points: [{ x: local.x, y: local.y }]
           };
           NG.State.getNail(activeIdx, handIdx).strokes.push(stroke);
