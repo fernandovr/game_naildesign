@@ -259,12 +259,12 @@
             <div id="colorCategories"></div>
           </div>
 
-          <!-- ABA 3: DEGRADÊ MULTI-COR -->
+          <!-- ABA 3: EDITOR DE DEGRADÊ -->
           <div class="tab-pane" id="tab-gradient" role="tabpanel" aria-labelledby="tool-tab-gradient">
             <div class="pane-header gradient-pane-header">
               <div>
                 <h3>Meu Degradê</h3>
-                <span class="gradient-live-hint">As mudanças aparecem na unha em tempo real.</span>
+                <span class="gradient-live-hint">Monte a faixa de cores e arraste os marcadores.</span>
               </div>
               <label class="toggle-chip gradient-all-toggle">
                 <input type="checkbox" id="chkGradAll">
@@ -272,7 +272,7 @@
               </label>
             </div>
 
-            <section class="gradient-live-preview" aria-label="Prévia do degradê">
+            <section class="gradient-live-preview" aria-label="Prévia do degradê na unha">
               <div class="gradient-preview-heading">
                 <span>Prévia na unha</span>
                 <span class="gradient-live-indicator"><i></i> AO VIVO</span>
@@ -281,24 +281,29 @@
                 <canvas id="gradNailPreview" width="150" height="190" aria-label="Visualização do degradê aplicado em uma unha"></canvas>
                 <div class="gradient-preview-details">
                   <strong id="gradPreviewName">Seu degradê</strong>
-                  <span id="gradPreviewDescription">Misture as cores e veja o resultado.</span>
+                  <span id="gradPreviewDescription">Arraste os marcadores para dividir as cores.</span>
                   <div class="grad-preview-box">
                     <div class="grad-preview-bar" id="gradPreviewBar"></div>
                   </div>
-                  <small>Faixa de cores</small>
+                  <small>Mapa horizontal das cores</small>
                 </div>
               </div>
             </section>
 
-            <section class="gradient-editor-section">
+            <section class="gradient-editor-section gradient-map-editor">
               <div class="gradient-section-heading">
                 <div>
-                  <span class="gradient-step">01 · CORES</span>
-                  <h4>Monte sua mistura</h4>
+                  <span class="gradient-step">01 · MAPA DE CORES</span>
+                  <h4>Organize a mistura</h4>
                 </div>
                 <span class="gradient-stop-count" id="gradCountLabel">3 / 5</span>
               </div>
-              <div class="gradient-stops-list" id="gradStopsList"></div>
+              <p class="gradient-map-instructions">Arraste cada bolinha na faixa. As cores não trocam de lugar nem se cruzam.</p>
+              <div class="gradient-map-track" id="gradMapTrack" role="group" aria-label="Mapa horizontal do degradê">
+                <div class="gradient-map-spectrum" id="gradMapSpectrum"></div>
+                <div class="gradient-map-handles" id="gradMapHandles"></div>
+              </div>
+              <div class="gradient-colors-list" id="gradColorsList"></div>
               <div class="gradient-add-row">
                 <button type="button" id="btnAddGradStop" class="gradient-add-btn">
                   <span>＋</span> Adicionar cor
@@ -312,11 +317,12 @@
             <section class="gradient-editor-section">
               <div class="gradient-section-heading">
                 <div>
-                  <span class="gradient-step">02 · DIREÇÃO</span>
-                  <h4>Como as cores vão misturar?</h4>
+                  <span class="gradient-step">02 · DIREÇÃO NA UNHA</span>
+                  <h4>Como o degradê aparece?</h4>
                 </div>
               </div>
-              <div class="gradient-direction-grid" id="gradTypeRow" role="group" aria-label="Direção do degradê">
+              <p class="gradient-map-instructions">A direção muda somente a prévia da unha e o resultado aplicado. O mapa de cores continua horizontal.</p>
+              <div class="gradient-direction-grid" id="gradTypeRow" role="group" aria-label="Direção do degradê na unha">
                 <button type="button" class="gradient-direction-btn" data-gtype="linear-v" aria-pressed="false">
                   <span class="gradient-direction-icon direction-vertical">↕</span>
                   <strong>Vertical</strong>
@@ -334,16 +340,30 @@
                 </button>
                 <button type="button" class="gradient-direction-btn" data-gtype="radial" aria-pressed="false">
                   <span class="gradient-direction-icon direction-radial">◎</span>
-                  <strong>Radial</strong>
+                  <strong>Redondo</strong>
                   <small>Do centro para fora</small>
                 </button>
               </div>
             </section>
 
+            <section class="gradient-editor-section gradient-saved-section">
+              <div class="gradient-section-heading">
+                <div>
+                  <span class="gradient-step">03 · MINHA COLEÇÃO</span>
+                  <h4>Degradês salvos</h4>
+                </div>
+              </div>
+              <div class="gradient-save-row">
+                <input type="text" id="gradSaveName" maxlength="32" placeholder="Nome do degradê" aria-label="Nome do degradê para salvar">
+                <button type="button" id="btnSaveGradient" class="gradient-save-btn">Salvar</button>
+              </div>
+              <div class="gradient-saved-grid" id="savedGradientsGrid"></div>
+            </section>
+
             <section class="gradient-editor-section gradient-presets-section">
               <div class="gradient-section-heading">
                 <div>
-                  <span class="gradient-step">03 · INSPIRAÇÃO</span>
+                  <span class="gradient-step">04 · INSPIRAÇÃO</span>
                   <h4>Combinações prontas</h4>
                 </div>
               </div>
