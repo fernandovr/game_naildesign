@@ -1340,7 +1340,6 @@
     // Aba Degradê
     document.getElementById('btnAddGradStop').addEventListener('click', function () {
       if (currentNail().gradient.stops.length >= 5) return;
-      NG.State.pushHistory();
       if (!addBalancedGradientStop()) return;
       applyCurrentGradient(false);
       renderGradientTab();
