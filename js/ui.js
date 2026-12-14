@@ -352,7 +352,7 @@
   function gradientStopsCss(gradient) {
     var stops = (gradient.stops || []).slice().sort(function (a, b) { return a.pos - b.pos; });
     return stops.map(function (stop) {
-      var position = Math.max(0, Math.min(100, Math.round(Number(stop.pos) * 100)));
+      var position = Math.max(0, Math.min(100, Number(stop.pos) * 100)).toFixed(2);
       return stop.color + ' ' + position + '%';
     }).join(', ');
   }
