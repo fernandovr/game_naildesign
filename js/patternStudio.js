@@ -181,8 +181,9 @@
         strokeSegment(lastPt, pt);
         lastPt = pt;
         renderMainAndPreviews();
-      } else if (activeTool === 'dots' && Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) >= drawSize * 1.25) {
-        stampAt(pt.x, pt.y, 'dots', drawColor, drawSize);
+      } else if (Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) >= drawSize * (activeTool === 'dots' ? 1.25 : 1.55)) {
+        // Ferramentas de carimbo também podem criar trilhas decorativas ao arrastar.
+        stampAt(pt.x, pt.y, activeTool, drawColor, drawSize);
         lastPt = pt;
         renderMainAndPreviews();
       }
