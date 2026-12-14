@@ -59,24 +59,41 @@
   }
 
   function applyGradientFill(ctx, grad, m) {
-    var stops = (grad && grad.stops && grad.stops.length >= 2)
-      ? grad.stops.slice().sort(function (a, b) { return a.pos - b.pos; })
-      : [{ color: '#ff85c0', pos: 0 }, { color: '#93c5fd', pos: 1 }];
+    var sourceStops = grad && Array.isArray(grad.stops) ? grad.stops : [];
+    var stops = sourceStops.filter(function (stop) {
+      return stop && typeof stop.color === 'string' && Number.isFinite(Number(stop.pos));
+    }).map(function (stop, index) {
+      return {
+        color: stop.color,
+        pos: Math.max(0, Math.min(1, Number(stop.pos))),
+        order: index
+      };
+    }).sort(function (a, b) {
+      return a.pos - b.pos || a.order - b.order;
+    });
+
+    if (stops.length < 2) {
+      stops = [
+        { color: '#ff85c0', pos: 0 },
+        { color: '#93c5fd', pos: 1 }
+      ];
+    }
 
     var g;
-    if (grad.type === 'linear-h') {
+    var type = grad && grad.type;
+    if (type === 'linear-h') {
       g = ctx.createLinearGradient(m.cx - m.hw, m.baseY, m.cx + m.hw, m.baseY);
-    } else if (grad.type === 'diagonal') {
+    } else if (type === 'diagonal') {
       g = ctx.createLinearGradient(m.cx - m.hw, m.topY, m.cx + m.hw, m.baseY);
-    } else if (grad.type === 'radial') {
+    } else if (type === 'radial') {
       var cy = (m.topY + m.baseY) * 0.52;
       g = ctx.createRadialGradient(m.cx, cy, 8, m.cx, cy, Math.max(m.hw, m.bodyH * 0.65));
     } else {
       g = ctx.createLinearGradient(m.cx, m.topY, m.cx, m.baseY);
     }
 
-    stops.forEach(function (st) {
-      g.addColorStop(Math.max(0, Math.min(1, st.pos)), st.color);
+    stops.forEach(function (stop) {
+      g.addColorStop(stop.pos, stop.color);
     });
     ctx.fillStyle = g;
   }
@@ -610,6 +627,7 @@
   NG.NailRenderer = {
     preloadAllPatterns: preloadAllPatterns,
     getPatternImage: getPatternImage,
+    applyGradientFill: applyGradientFill,
     drawPatternLayer: drawPatternLayer,
     renderStickerGraphic: renderStickerGraphic,
     getNailCanvas: getNailCanvas,
