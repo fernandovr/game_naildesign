@@ -16,6 +16,8 @@
   var dragOffset = { x: 0, y: 0 };
   var lastClickTime = 0;
   var lastClickFinger = -1;
+  var resizeObserver = null;
+  var animationFrameId = null;
 
   function resizeCanvas() {
     if (!stageEl || !canvas) return;
@@ -215,12 +217,14 @@
   }
 
   function loop(ts) {
+    animationFrameId = null;
+    if (document.hidden) return;
     var timeSec = ts / 1000;
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     NG.HandRenderer.renderFrame(ctx, cssW, cssH, timeSec, hoveredFinger);
     ctx.restore();
-    window.requestAnimationFrame(loop);
+    animationFrameId = window.requestAnimationFrame(loop);
   }
 
   function bootstrap() {
@@ -232,7 +236,22 @@
     NG.UI.init(captureCleanPng);
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(resizeCanvas);
+      resizeObserver.observe(stageEl);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (animationFrameId !== null) {
+          window.cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      } else if (animationFrameId === null) {
+        animationFrameId = window.requestAnimationFrame(loop);
+      }
+    });
 
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
@@ -242,7 +261,7 @@
       hoveredFinger = -1;
     });
 
-    window.requestAnimationFrame(loop);
+    animationFrameId = window.requestAnimationFrame(loop);
   }
 
   if (document.readyState === 'loading') {
