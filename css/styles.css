@@ -3561,3 +3561,289 @@ h4 {
     height: 27px;
   }
 }
+
+
+/* =========================================================
+   MAPA DE DEGRADÊ — MARCADORES DIRETOS E COLEÇÃO
+   ========================================================= */
+.gradient-map-instructions {
+  margin: 7px 0 0;
+  color: #81758f;
+  font-size: .68rem;
+  line-height: 1.45;
+}
+
+.gradient-map-track {
+  position: relative;
+  width: 100%;
+  height: 58px;
+  margin: 12px 0 7px;
+  touch-action: none;
+  user-select: none;
+}
+
+.gradient-map-spectrum {
+  position: absolute;
+  top: 17px;
+  right: 0;
+  left: 0;
+  height: 25px;
+  border: 1px solid rgba(74, 54, 92, .2);
+  border-radius: 9px;
+  box-shadow: inset 0 1px 2px rgba(54, 35, 75, .12), 0 1px 2px rgba(54, 35, 75, .06);
+  pointer-events: none;
+}
+
+.gradient-map-handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gradient-map-handle {
+  position: absolute;
+  top: 1px;
+  z-index: 1;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 3px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(49, 35, 65, .38), 0 0 0 1px rgba(77, 56, 98, .35);
+  transform: translateX(-50%);
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.gradient-map-handle::after {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  background: inherit;
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.gradient-map-handle:active {
+  z-index: 3;
+  cursor: grabbing;
+  transform: translateX(-50%) scale(1.12);
+}
+
+.gradient-map-handle:focus-visible {
+  outline: 3px solid rgba(129, 91, 204, .35);
+  outline-offset: 3px;
+}
+
+.gradient-map-handle-color {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(48, 32, 62, .18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.gradient-colors-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.gradient-color-row {
+  display: grid;
+  grid-template-columns: 25px 38px minmax(0, 1fr) 48px 29px;
+  align-items: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 5px 8px;
+  border: 1px solid #eae3f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.gradient-color-number {
+  color: #9a86b5;
+  font-size: .67rem;
+  font-weight: 950;
+  font-variant-numeric: tabular-nums;
+}
+
+.gradient-color-name {
+  min-width: 0;
+  overflow: hidden;
+  color: #5e506d;
+  font-size: .7rem;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gradient-color-position {
+  color: #7157ad;
+  font-size: .68rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.gradient-stop-color {
+  width: 38px !important;
+  height: 30px !important;
+  padding: 2px !important;
+  border: 1px solid #e4d9ec !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  cursor: pointer;
+}
+
+.gradient-saved-section {
+  margin-top: 12px;
+}
+
+.gradient-save-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.gradient-save-row input {
+  min-width: 0;
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid #e5dced;
+  border-radius: 10px;
+  background: #fff;
+  color: #40304f;
+  font: inherit;
+  font-size: .72rem;
+}
+
+.gradient-save-row input:focus {
+  outline: 2px solid rgba(139, 107, 208, .22);
+  border-color: #9a80d3;
+}
+
+.gradient-save-btn {
+  min-width: 73px;
+  min-height: 39px;
+  padding: 7px 12px;
+  border: 1px solid #cdbce9;
+  border-radius: 10px;
+  background: #f0eaff;
+  color: #6045a8;
+  font-family: inherit;
+  font-size: .7rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.gradient-save-btn:hover {
+  border-color: #a58bd7;
+  background: #e8defd;
+}
+
+.gradient-saved-grid {
+  display: grid;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.gradient-saved-empty {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed #e5dced;
+  border-radius: 10px;
+  color: #93879e;
+  font-size: .67rem;
+  text-align: center;
+}
+
+.gradient-saved-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid #eae3f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.gradient-saved-apply {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #5e506d;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gradient-saved-apply:hover {
+  background: #faf7ff;
+}
+
+.gradient-saved-apply strong {
+  overflow: hidden;
+  font-size: .68rem;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gradient-saved-chip {
+  display: block;
+  width: 100%;
+  height: 19px;
+  border: 1px solid rgba(72, 52, 92, .12);
+  border-radius: 6px;
+}
+
+.gradient-saved-delete {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #f0dddd;
+  border-radius: 8px;
+  background: #fff8f8;
+  color: #b65a65;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gradient-saved-delete:hover {
+  border-color: #dfaeb4;
+  background: #ffeff0;
+}
+
+@media (max-width: 480px) {
+  .gradient-color-row {
+    grid-template-columns: 22px 36px minmax(0, 1fr) 42px 28px;
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .gradient-map-track {
+    margin-top: 10px;
+  }
+}
