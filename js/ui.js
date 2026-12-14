@@ -2,6 +2,153 @@
   'use strict';
 
   var confirmCallback = null;
+  var historyTransactions = Object.create(null);
+
+  function beginHistoryTransaction(key) {
+    if (historyTransactions[key]) return;
+    NG.State.pushHistory();
+    historyTransactions[key] = true;
+    syncUndoRedoButtons();
+  }
+
+  function endHistoryTransaction(key) {
+    if (!historyTransactions[key]) return;
+    historyTransactions[key] = false;
+    syncUndoRedoButtons();
+  }
+
+  function wireHistoryTransaction(element, key) {
+    if (!element) return;
+    // O primeiro input acontece antes do handler que altera o estado do jogo.
+    // Assim registramos apenas alterações reais, sem criar Undo ao tocar sem mudar.
+    element.addEventListener('input', function () {
+      beginHistoryTransaction(key);
+    });
+    element.addEventListener('keydown', function (ev) {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', ' ', 'Enter'].indexOf(ev.key) >= 0) {
+        beginHistoryTransaction(key);
+      }
+    });
+    element.addEventListener('change', function () {
+      endHistoryTransaction(key);
+    });
+    element.addEventListener('blur', function () {
+      endHistoryTransaction(key);
+    });
+  }
+
+  var TOOL_HELP = {
+    shape: [
+      ['Formato', 'Mude o desenho da unha.'],
+      ['Comprimento', 'Escolha unhas curtas ou compridas.'],
+      ['Acabamento', 'Deixe a unha brilhante, fosca ou perolada.']
+    ],
+    colors: [
+      ['Paleta', 'Toque em uma cor para pintar a unha.'],
+      ['Cor livre', 'Escolha qualquer cor e toque em Aplicar Cor.'],
+      ['Aplicar em todas', 'Use a opção no topo para pintar as cinco unhas de uma vez.']
+    ],
+    gradient: [
+      ['Cores', 'Misture de duas a cinco cores.'],
+      ['Posição', 'Mude onde cada cor aparece no degradê.'],
+      ['Direção', 'Escolha como as cores se misturam.'],
+      ['Combinações', 'Toque em uma combinação pronta para experimentar.']
+    ],
+    french: [
+      ['Estilo da ponta', 'Escolha o desenho da francesinha.'],
+      ['Preenchimento', 'Use cor, glitter ou uma estampa na ponta.'],
+      ['Linha de brilho', 'Adicione uma linha brilhante entre as partes.']
+    ],
+    patterns: [
+      ['Estampas', 'Escolha uma estampa para decorar a unha.'],
+      ['Ajustes', 'Mude o tamanho, a rotação e a transparência.'],
+      ['Criar estampa', 'Desenhe uma estampa própria e salve para usar.']
+    ],
+    brushes: [
+      ['Pincéis', 'Escolha um pincel e pinte diretamente na unha.'],
+      ['Zoom', 'Aproxime o dedo para desenhar com mais precisão.'],
+      ['Ajustes', 'Mude a cor, o tamanho e a quantidade de brilho.']
+    ],
+    stickers: [
+      ['Adesivos', 'Toque em um adesivo para colar na unha.'],
+      ['Mover e editar', 'No zoom, arraste para mover. Depois mude o tamanho ou gire.'],
+      ['Criar adesivo', 'Desenhe seu próprio formato e escolha cores e efeitos.']
+    ],
+    hand: [
+      ['Tom de pele', 'Escolha a cor da mão.'],
+      ['Fundo', 'Mude o cenário atrás da mão.']
+    ]
+  };
+
+  function openToolCategory(tabId, selectedButton) {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('#toolTabs [data-tab]'));
+    var button = selectedButton || buttons.find(function (item) {
+      return item.getAttribute('data-tab') === tabId;
+    });
+    if (!button) return;
+
+    NG.State.data.activeTab = tabId;
+    buttons.forEach(function (item) {
+      var selected = item === button;
+      item.classList.toggle('active', selected);
+      if (selected) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+
+    document.querySelectorAll('.tab-pane').forEach(function (pane) {
+      pane.classList.toggle('active', pane.id === 'tab-' + tabId);
+    });
+
+    var icon = button.querySelector('.kit-card-icon');
+    var label = button.querySelector('.kit-card-label');
+    var currentIcon = document.getElementById('toolCurrentIcon');
+    currentIcon.innerHTML = '';
+    if (icon) {
+      var svg = icon.querySelector('svg');
+      if (svg) currentIcon.appendChild(svg.cloneNode(true));
+      else currentIcon.textContent = icon.textContent;
+    }
+    document.getElementById('toolCurrentTitle').textContent = label ? label.textContent : 'Ferramenta';
+    document.getElementById('kitHome').classList.add('hidden');
+    document.getElementById('toolView').classList.remove('hidden');
+    document.getElementById('toolView').setAttribute('data-tool', tabId);
+    syncViewButtons();
+  }
+
+  function backToKit() {
+    var view = document.getElementById('toolView');
+    if (!view || view.classList.contains('hidden')) return;
+    view.classList.add('hidden');
+    document.getElementById('kitHome').classList.remove('hidden');
+    var buttons = document.querySelectorAll('#toolTabs [data-tab]');
+    buttons.forEach(function (button) {
+      if (button.getAttribute('data-tab') === NG.State.data.activeTab) button.focus();
+    });
+  }
+
+  function showToolHelp() {
+    var tabId = NG.State.data.activeTab;
+    var button = document.querySelector('#toolTabs [data-tab="' + tabId + '"]');
+    var label = button && button.querySelector('.kit-card-label');
+    var title = document.getElementById('toolHelpTitle');
+    var content = document.getElementById('toolHelpContent');
+    title.textContent = 'Ajuda: ' + (label ? label.textContent : 'Ferramenta');
+    content.innerHTML = '';
+
+    var entries = TOOL_HELP[tabId] || [];
+    entries.forEach(function (entry) {
+      var item = document.createElement('div');
+      item.className = 'tool-help-item';
+      var heading = document.createElement('strong');
+      heading.textContent = entry[0];
+      var description = document.createElement('p');
+      description.textContent = entry[1];
+      item.appendChild(heading);
+      item.appendChild(description);
+      content.appendChild(item);
+    });
+    document.getElementById('toolHelpModal').classList.remove('hidden');
+  }
 
   function showToast(msg) {
     var container = document.getElementById('toastContainer');
@@ -44,43 +191,65 @@
   function syncViewButtons() {
     var mode = NG.State.data.viewMode;
     document.querySelectorAll('.view-btn').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-view') === mode);
+      var selected = b.getAttribute('data-view') === mode;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
     document.getElementById('zoomNav').classList.toggle('hidden', mode !== 'zoom');
 
     var ctaZoom = document.getElementById('btnToggleZoomQuick');
     var ctaAlbum = document.getElementById('btnSaveToAlbum');
-    var bottomBar = ctaZoom.parentElement;
     var hint = document.getElementById('stageHint');
-    bottomBar.classList.toggle('corner-right', mode === 'closed');
 
     if (mode === 'open') {
-      hint.textContent = 'Clique em qualquer unha para escolher o dedo • Clique duplo dá zoom!';
+      hint.textContent = NG.State.data.editBothHands
+        ? 'As duas mãos estão conectadas: cada mudança vale para ambas.'
+        : 'Escolha qualquer unha em uma das mãos para personalizar.';
       ctaZoom.textContent = '🔍 Pintar este Dedo de Perto';
       ctaZoom.classList.remove('hidden');
-      ctaAlbum.classList.add('hidden');
-    } else if (mode === 'zoom') {
+      ctaAlbum.classList.remove('hidden');
+    } else {
+      var handName = NG.State.data.activeHand === 0 ? 'esquerda' : 'direita';
       var fname = NG.State.FINGER_NAMES[NG.State.data.selectedFinger];
-      document.getElementById('zoomFingerTitle').textContent = fname;
+      document.getElementById('zoomFingerTitle').textContent = fname + ' • mão ' + handName;
       hint.textContent = NG.State.data.activeTab === 'brushes'
         ? 'Arraste sobre a unha para pintar ou aplicar glitter!'
-        : 'Toque nos adesivos para mover ou escolha outra ferramenta!';
-      ctaZoom.textContent = '✋ Voltar para Mão Aberta';
+        : 'Personalize esta unha de perto. Use os botões para trocar de dedo.';
+      ctaZoom.textContent = '✋ Voltar para as Duas Mãos';
       ctaZoom.classList.remove('hidden');
       ctaAlbum.classList.add('hidden');
-    } else {
-      hint.textContent = 'Pose Vitrine com a Mão Fechada! Veja todas as suas unhas juntas.';
-      ctaZoom.classList.add('hidden');
-      ctaAlbum.classList.remove('hidden');
     }
+  }
+
+  function syncHandButtons() {
+    var active = NG.State.data.activeHand;
+    document.querySelectorAll('#handSwitch [data-hand]').forEach(function (btn) {
+      var selected = Number(btn.getAttribute('data-hand')) === active;
+      btn.classList.toggle('active', selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+
+    var both = document.getElementById('btnMirrorHands');
+    both.classList.toggle('active', !!NG.State.data.editBothHands);
+    both.setAttribute('aria-pressed', NG.State.data.editBothHands ? 'true' : 'false');
+    both.textContent = NG.State.data.editBothHands ? '🔗 Editando as duas' : '🔗 Editar as duas';
+    both.title = NG.State.data.editBothHands
+      ? 'As alterações estão sendo aplicadas nas duas mãos. Clique para editar separadamente.'
+      : 'Copiar a mão atual para a outra e manter as duas sincronizadas.';
+    var copyBtn = document.getElementById('btnCopyHand');
+    copyBtn.textContent = active === 0 ? '📋 Copiar para direita' : '📋 Copiar para esquerda';
   }
 
   function syncFingerPills() {
     var sel = NG.State.data.selectedFinger;
     document.querySelectorAll('#fingerPills .finger-pill').forEach(function (b) {
-      b.classList.toggle('active', Number(b.getAttribute('data-finger')) === sel);
+      var selected = Number(b.getAttribute('data-finger')) === sel;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-selected', selected ? 'true' : 'false');
+      b.setAttribute('tabindex', selected ? '0' : '-1');
     });
-    document.getElementById('zoomFingerTitle').textContent = NG.State.FINGER_NAMES[sel];
+    var handName = NG.State.data.activeHand === 0 ? 'esquerda' : 'direita';
+    document.getElementById('zoomFingerTitle').textContent = NG.State.FINGER_NAMES[sel] + ' • mão ' + handName;
   }
 
   function renderShapeTab() {
@@ -137,6 +306,11 @@
     var wrap = document.getElementById('colorCategories');
     var nail = currentNail();
     wrap.innerHTML = '';
+    var freePicker = document.getElementById('freeColorPicker');
+    var applyFreeColor = document.getElementById('btnApplyFreeColor');
+    if (nail.baseType === 'solid') freePicker.value = nail.solidColor;
+    applyFreeColor.style.backgroundColor = freePicker.value;
+    applyFreeColor.style.color = '#33223f';
 
     NG.State.COLOR_CATEGORIES.forEach(function (cat) {
       var title = document.createElement('div');
@@ -196,6 +370,7 @@
       var colIn = document.createElement('input');
       colIn.type = 'color';
       colIn.value = st.color;
+      wireHistoryTransaction(colIn, 'gradient-color-' + i);
       colIn.addEventListener('input', function () {
         st.color = colIn.value;
         applyCurrentGradient(false);
@@ -206,6 +381,7 @@
       range.min = '0';
       range.max = '100';
       range.value = String(Math.round(st.pos * 100));
+      wireHistoryTransaction(range, 'gradient-position-' + i);
       range.addEventListener('input', function () {
         st.pos = Number(range.value) / 100;
         applyCurrentGradient(false);
@@ -582,7 +758,17 @@
       loadBtn.textContent = 'Abrir';
       loadBtn.addEventListener('click', function () {
         NG.State.pushHistory();
-        NG.State.data.nails = NG.State.cloneData(item.nails);
+        if (item.hands && item.hands.length === 2) {
+          NG.State.data.hands = NG.State.cloneData(item.hands);
+        } else {
+          var legacyDesign = Array.isArray(item.nails)
+            ? NG.State.cloneData(item.nails)
+            : [0, 1, 2, 3, 4].map(function (idx) { return NG.State.createDefaultNail(idx); });
+          NG.State.data.hands[0].nails = NG.State.cloneData(legacyDesign);
+          NG.State.data.hands[1].nails = NG.State.cloneData(legacyDesign);
+        }
+        NG.State.data.activeHand = 0;
+        NG.State.data.editBothHands = false;
         NG.State.data.skinToneId = item.skinToneId || 'pessego';
         NG.State.data.backdropId = item.backdropId || 'salon_pink';
         NG.State.markAllDirty();
@@ -671,10 +857,11 @@
     NG.State.markAllDirty();
     NG.Audio.magic();
     syncAllControls();
-    showToast('✨ Ideia mágica aplicada nas 5 unhas!');
+    showToast(NG.State.data.editBothHands ? '✨ Ideia mágica aplicada nas duas mãos!' : '✨ Ideia mágica aplicada nas cinco unhas desta mão!');
   }
 
   function syncAllControls() {
+    syncHandButtons();
     syncFingerPills();
     syncViewButtons();
     syncUndoRedoButtons();
@@ -690,11 +877,32 @@
   }
 
   function init(captureCanvasFn) {
-    // Fechar modais
+    // Fechar modais por botão, clique no fundo ou tecla Escape.
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
       });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+      backdrop.addEventListener('click', function (ev) {
+        if (ev.target !== backdrop) return;
+        if (backdrop.id === 'confirmModal') hideConfirm();
+        else backdrop.classList.add('hidden');
+      });
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      var openModals = Array.prototype.slice.call(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+      if (!openModals.length) {
+        backToKit();
+        return;
+      }
+      var currentModal = openModals[openModals.length - 1];
+      if (currentModal.id === 'confirmModal') hideConfirm();
+      else currentModal.classList.add('hidden');
+      ev.preventDefault();
     });
 
     document.getElementById('confirmCloseBtn').addEventListener('click', hideConfirm);
@@ -705,20 +913,30 @@
       if (cb) cb();
     });
 
-    // Abas
+    // Kit principal: ao escolher uma categoria, a própria sidebar vira a ferramenta.
     document.getElementById('toolTabs').addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-tab]');
       if (!btn) return;
-      var tabId = btn.getAttribute('data-tab');
-      NG.State.data.activeTab = tabId;
-      document.querySelectorAll('#toolTabs .tab-btn').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
-      document.querySelectorAll('.tab-pane').forEach(function (p) {
-        p.classList.toggle('active', p.id === 'tab-' + tabId);
-      });
+      openToolCategory(btn.getAttribute('data-tab'), btn);
       NG.Audio.select();
-      syncViewButtons();
+    });
+
+    document.getElementById('btnBackToKit').addEventListener('click', backToKit);
+    document.getElementById('btnToolHelp').addEventListener('click', showToolHelp);
+
+    document.getElementById('toolTabs').addEventListener('keydown', function (ev) {
+      var current = ev.target.closest('[data-tab]');
+      if (!current) return;
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('#toolTabs [data-tab]'));
+      var index = buttons.indexOf(current);
+      var next = index;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % buttons.length;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index + buttons.length - 1) % buttons.length;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = buttons.length - 1;
+      else return;
+      ev.preventDefault();
+      buttons[next].focus();
     });
 
     // Visões da mão
@@ -745,6 +963,59 @@
       syncViewButtons();
     });
 
+    // Seleção e sincronização das duas mãos
+    document.getElementById('handSwitch').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-hand]');
+      if (!btn) return;
+      NG.State.data.activeHand = Number(btn.getAttribute('data-hand'));
+      NG.State.data.selectedPlacedStickerId = null;
+      NG.Audio.select();
+      syncAllControls();
+    });
+
+    document.getElementById('btnCopyHand').addEventListener('click', function () {
+      var source = NG.State.data.activeHand;
+      var target = 1 - source;
+      var sourceName = source === 0 ? 'esquerda' : 'direita';
+      var targetName = target === 0 ? 'esquerda' : 'direita';
+      showConfirm('Copiar mão', 'Copiar os cinco designs da mão ' + sourceName + ' para a mão ' + targetName + '?', function () {
+        NG.State.pushHistory();
+        NG.State.copyHand(source, target);
+        NG.Audio.magic();
+        syncAllControls();
+        showToast('Os cinco designs foram copiados para a outra mão!');
+      });
+    });
+
+    document.getElementById('btnMirrorHands').addEventListener('click', function () {
+      if (NG.State.data.editBothHands) {
+        NG.State.data.editBothHands = false;
+        NG.Audio.select();
+        syncAllControls();
+        showToast('Edição separada ativada.');
+        return;
+      }
+      NG.State.pushHistory();
+      NG.State.copyHand(NG.State.data.activeHand, 1 - NG.State.data.activeHand);
+      NG.State.data.editBothHands = true;
+      NG.Audio.magic();
+      syncAllControls();
+      showToast('As mãos estão iguais e serão editadas juntas!');
+    });
+
+    document.getElementById('btnCopyFingerOther').addEventListener('click', function () {
+      var sourceHand = NG.State.data.activeHand;
+      var targetHand = 1 - sourceHand;
+      var idx = NG.State.data.selectedFinger;
+      NG.State.pushHistory();
+      NG.State.hands[targetHand].nails[idx] = NG.State.cloneData(NG.State.hands[sourceHand].nails[idx]);
+      NG.State.hands[targetHand].nails[idx].index = idx;
+      NG.State.markNailDirty(idx, targetHand);
+      NG.Audio.magic();
+      syncAllControls();
+      showToast('O dedo foi copiado para a outra mão!');
+    });
+
     // Dedos
     document.getElementById('fingerPills').addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-finger]');
@@ -753,6 +1024,22 @@
       NG.State.data.selectedPlacedStickerId = null;
       NG.Audio.select();
       syncAllControls();
+    });
+
+    document.getElementById('fingerPills').addEventListener('keydown', function (ev) {
+      var current = ev.target.closest('[data-finger]');
+      if (!current) return;
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('#fingerPills .finger-pill'));
+      var index = buttons.indexOf(current);
+      var next = index;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % buttons.length;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index + buttons.length - 1) % buttons.length;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = buttons.length - 1;
+      else return;
+      ev.preventDefault();
+      buttons[next].focus();
+      buttons[next].click();
     });
 
     document.getElementById('btnPrevFinger').addEventListener('click', function () {
@@ -780,7 +1067,7 @@
       NG.State.markAllDirty();
       NG.Audio.magic();
       syncAllControls();
-      showToast('✨ Todas as 5 unhas ficaram iguais!');
+      showToast(NG.State.data.editBothHands ? '✨ Os cinco dedos das duas mãos ficaram iguais!' : '✨ Os cinco dedos desta mão ficaram iguais!');
     });
 
     document.getElementById('btnCopyFinger').addEventListener('click', function () {
@@ -838,7 +1125,11 @@
     });
 
     document.getElementById('btnResetAll').addEventListener('click', function () {
-      showConfirm('Recomeçar Mão Inteira', 'Quer começar um novo design limpando todas as 5 unhas?', function () {
+      var resetBoth = NG.State.data.editBothHands;
+      showConfirm(
+        resetBoth ? 'Recomeçar as duas mãos' : 'Recomeçar esta mão',
+        resetBoth ? 'Quer limpar as dez unhas das duas mãos?' : 'Quer limpar as cinco unhas desta mão?',
+        function () {
         NG.State.pushHistory();
         for (var i = 0; i < 5; i++) {
           NG.State.data.nails[i] = NG.State.createDefaultNail(i);
@@ -847,8 +1138,9 @@
         NG.State.markAllDirty();
         NG.Audio.pop();
         syncAllControls();
-        showToast('Tudo limpinho para uma nova criação!');
-      });
+        showToast(resetBoth ? 'As duas mãos estão prontas para um novo design!' : 'Esta mão está pronta para um novo design!');
+        }
+      );
     });
 
     // Undo / Redo / Som / Ideia Mágica
@@ -867,6 +1159,7 @@
     document.getElementById('btnSound').addEventListener('click', function () {
       var on = NG.Audio.toggle();
       document.getElementById('soundIcon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('btnSound').setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     document.getElementById('btnSurprise').addEventListener('click', applySurpriseIdea);
 
@@ -902,11 +1195,10 @@
       applySolidColor(document.getElementById('freeColorPicker').value);
     });
     document.getElementById('freeColorPicker').addEventListener('input', function (ev) {
-      getTargetIndices('chkColorAll').forEach(function (idx) {
-        NG.State.data.nails[idx].baseType = 'solid';
-        NG.State.data.nails[idx].solidColor = ev.target.value;
-        NG.State.markNailDirty(idx);
-      });
+      // A cor escolhida aparece no botão como prévia; só é aplicada ao tocar em Aplicar Cor.
+      var applyBtn = document.getElementById('btnApplyFreeColor');
+      applyBtn.style.backgroundColor = ev.target.value;
+      applyBtn.style.color = '#33223f';
     });
 
     // Aba Degradê
@@ -975,6 +1267,7 @@
       syncAllControls();
     });
 
+    wireHistoryTransaction(document.getElementById('frenchColorPicker'), 'french-color');
     document.getElementById('frenchColorPicker').addEventListener('input', function (ev) {
       getTargetIndices('chkFrenchAll').forEach(function (idx) {
         NG.State.data.nails[idx].french.color = ev.target.value;
@@ -1014,6 +1307,7 @@
     });
 
     ['patScale', 'patRotation', 'patOpacity'].forEach(function (id) {
+      wireHistoryTransaction(document.getElementById(id), 'pattern-' + id);
       document.getElementById(id).addEventListener('input', function (ev) {
         var val = Number(ev.target.value);
         getTargetIndices('chkPatternAll').forEach(function (idx) {
@@ -1076,6 +1370,8 @@
       }
     }
 
+    wireHistoryTransaction(document.getElementById('selStickerScale'), 'sticker-scale');
+    wireHistoryTransaction(document.getElementById('selStickerRot'), 'sticker-rotation');
     document.getElementById('selStickerScale').addEventListener('input', function (ev) {
       withSelectedSticker(function (st) { st.scale = Number(ev.target.value); });
     });
@@ -1125,12 +1421,16 @@
 
     // Álbum
     function saveCurrentToAlbum() {
+      if (NG.State.data.album.length >= 18) {
+        showToast('Seu álbum está cheio. Apague uma criação antes de salvar outra.');
+        return;
+      }
       var thumb = captureCanvasFn();
       var entry = {
         id: 'alb_' + Date.now(),
         name: 'Design #' + (NG.State.data.album.length + 1),
         thumb: thumb,
-        nails: NG.State.cloneData(NG.State.data.nails),
+        hands: NG.State.cloneData(NG.State.data.hands),
         skinToneId: NG.State.data.skinToneId,
         backdropId: NG.State.data.backdropId
       };

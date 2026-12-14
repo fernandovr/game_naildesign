@@ -276,8 +276,14 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function createDefaultHandNails() {
+    return [0, 1, 2, 3, 4].map(createDefaultNail);
+  }
+
   var state = {
-    viewMode: 'open', // 'open' | 'zoom' | 'closed'
+    viewMode: 'open', // 'open' | 'zoom'
+    activeHand: 0, // 0 = esquerda, 1 = direita
+    editBothHands: false,
     selectedFinger: 1, // Começa no Indicador (0 = Dedão)
     activeTab: 'shape',
     skinToneId: 'pessego',
@@ -288,7 +294,10 @@
       ring_gem: false,
       bracelet: false
     },
-    nails: [0, 1, 2, 3, 4].map(createDefaultNail),
+    hands: [
+      { id: 'left', name: 'Mão esquerda', nails: createDefaultHandNails() },
+      { id: 'right', name: 'Mão direita', nails: createDefaultHandNails() }
+    ],
     brush: {
       type: 'smooth',
       color: '#ffd700',
@@ -297,7 +306,10 @@
     },
     selectedStickerDefId: 'stk_heart_glit',
     selectedPlacedStickerId: null,
-    dirtyNails: [true, true, true, true, true],
+    dirtyNails: [
+      [true, true, true, true, true],
+      [true, true, true, true, true]
+    ],
     builtinPatterns: createBuiltinPatterns(),
     customPatterns: safeGet(STORAGE_PATTERNS, []),
     builtinStickers: createBuiltinStickers(),
@@ -307,9 +319,73 @@
     redoStack: []
   };
 
+  function resolveNailPath(handIdx, path) {
+    var value = state.hands[handIdx].nails;
+    for (var i = 0; i < path.length; i++) value = value[path[i]];
+    return value;
+  }
+
+  // Proxy de edição: quando "Editar as duas mãos juntas" está ligado,
+  // qualquer alteração feita em uma unha também é copiada para a outra mão.
+  function createNailsProxy(handIdx, path) {
+    var target = resolveNailPath(handIdx, path);
+    if (!target || typeof target !== 'object') return target;
+
+    return new Proxy(target, {
+      get: function (obj, prop, receiver) {
+        var value = Reflect.get(obj, prop, receiver);
+        if (value && typeof value === 'object') {
+          return createNailsProxy(handIdx, path.concat([prop]));
+        }
+        return value;
+      },
+      set: function (obj, prop, value) {
+        obj[prop] = value;
+        if (state.editBothHands) {
+          var other = resolveNailPath(1 - handIdx, path);
+          other[prop] = value && typeof value === 'object' ? cloneData(value) : value;
+        }
+        var nailIdx = Number(path.length ? path[0] : NaN);
+        if (Number.isInteger(nailIdx) && nailIdx >= 0 && nailIdx < 5) {
+          markNailDirty(nailIdx, handIdx);
+          if (state.editBothHands) markNailDirty(nailIdx, 1 - handIdx);
+        } else {
+          markAllDirty();
+        }
+        return true;
+      },
+      deleteProperty: function (obj, prop) {
+        delete obj[prop];
+        if (state.editBothHands) delete resolveNailPath(1 - handIdx, path)[prop];
+        var nailIdx = Number(path.length ? path[0] : NaN);
+        if (Number.isInteger(nailIdx) && nailIdx >= 0 && nailIdx < 5) {
+          markNailDirty(nailIdx, handIdx);
+          if (state.editBothHands) markNailDirty(nailIdx, 1 - handIdx);
+        }
+        return true;
+      }
+    });
+  }
+
+  // Mantém a API antiga (data.nails) como atalho para a mão selecionada.
+  // Isso evita quebrar os recursos existentes enquanto o estado real passa a guardar duas mãos.
+  Object.defineProperty(state, 'nails', {
+    enumerable: true,
+    configurable: false,
+    get: function () {
+      return state.editBothHands ? createNailsProxy(state.activeHand, []) : state.hands[state.activeHand].nails;
+    },
+    set: function (value) {
+      var next = cloneData(value);
+      state.hands[state.activeHand].nails = next;
+      if (state.editBothHands) state.hands[1 - state.activeHand].nails = cloneData(next);
+      markAllDirty();
+    }
+  });
+
   function getSnapshot() {
     return cloneData({
-      nails: state.nails,
+      hands: state.hands,
       skinToneId: state.skinToneId,
       backdropId: state.backdropId,
       jewelry: state.jewelry
@@ -317,10 +393,24 @@
   }
 
   function restoreSnapshot(snap) {
-    state.nails = cloneData(snap.nails);
+    if (snap.hands && snap.hands.length) {
+      state.hands = cloneData(snap.hands);
+      while (state.hands.length < 2) {
+        state.hands.push({
+          id: state.hands.length === 0 ? 'left' : 'right',
+          name: state.hands.length === 0 ? 'Mão esquerda' : 'Mão direita',
+          nails: createDefaultHandNails()
+        });
+      }
+    } else if (snap.nails) {
+      // Compatibilidade com criações antigas que guardavam apenas uma mão.
+      var legacyNails = cloneData(snap.nails);
+      state.hands[0].nails = cloneData(legacyNails);
+      state.hands[1].nails = cloneData(legacyNails);
+    }
     state.skinToneId = snap.skinToneId;
     state.backdropId = snap.backdropId;
-    state.jewelry = cloneData(snap.jewelry);
+    state.jewelry = cloneData(snap.jewelry || state.jewelry);
     state.selectedPlacedStickerId = null;
     markAllDirty();
   }
@@ -347,12 +437,47 @@
     return true;
   }
 
-  function markNailDirty(idx) {
-    if (idx >= 0 && idx < 5) state.dirtyNails[idx] = true;
+  function getNail(idx, handIdx) {
+    var hand = handIdx == null ? state.activeHand : handIdx;
+    return state.hands[hand].nails[idx];
+  }
+
+  function getNails(handIdx) {
+    var hand = handIdx == null ? state.activeHand : handIdx;
+    return state.hands[hand].nails;
+  }
+
+  function getEditHandIndices() {
+    return state.editBothHands ? [0, 1] : [state.activeHand];
+  }
+
+  function copyHand(sourceHand, targetHand) {
+    var source = state.hands[sourceHand == null ? state.activeHand : sourceHand];
+    var targetIdx = targetHand == null ? 1 - (sourceHand == null ? state.activeHand : sourceHand) : targetHand;
+    state.hands[targetIdx].nails = cloneData(source.nails);
+    markAllDirtyForHand(targetIdx);
+  }
+
+  function markAllDirtyForHand(handIdx) {
+    state.dirtyNails[handIdx] = [true, true, true, true, true];
+  }
+
+  function markNailDirty(idx, handIdx) {
+    if (idx < 0 || idx >= 5) return;
+    if (handIdx != null) {
+      if (!state.dirtyNails[handIdx]) state.dirtyNails[handIdx] = [true, true, true, true, true];
+      state.dirtyNails[handIdx][idx] = true;
+      return;
+    }
+    getEditHandIndices().forEach(function (h) {
+      if (!state.dirtyNails[h]) state.dirtyNails[h] = [true, true, true, true, true];
+      state.dirtyNails[h][idx] = true;
+    });
   }
 
   function markAllDirty() {
-    state.dirtyNails = [true, true, true, true, true];
+    markAllDirtyForHand(0);
+    markAllDirtyForHand(1);
   }
 
   function getAllPatterns() {
@@ -390,9 +515,10 @@
   }
 
   function saveAlbumEntry(entry) {
+    if (state.album.length >= 18) return false;
     state.album.unshift(entry);
-    if (state.album.length > 18) state.album.pop();
     safeSet(STORAGE_ALBUM, state.album);
+    return true;
   }
 
   function deleteAlbumEntry(id) {
@@ -428,6 +554,11 @@
     redo: redo,
     markNailDirty: markNailDirty,
     markAllDirty: markAllDirty,
+    markAllDirtyForHand: markAllDirtyForHand,
+    getNail: getNail,
+    getNails: getNails,
+    getEditHandIndices: getEditHandIndices,
+    copyHand: copyHand,
     getAllPatterns: getAllPatterns,
     getPatternById: getPatternById,
     addCustomPattern: addCustomPattern,
