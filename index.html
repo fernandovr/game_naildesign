@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f1ff">
+  <meta name="description" content="Um estúdio criativo para inventar, decorar e compartilhar designs de unhas.">
   <title>Estúdio Mágico de Unhas — Nail Design Infantil</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -80,25 +82,25 @@
         <button type="button" id="btnPhoto" class="icon-pill accent-photo" title="Tirar foto e salvar imagem PNG">
           <span>📷 Foto</span>
         </button>
-        <button type="button" id="btnSound" class="icon-pill icon-only" title="Ligar ou desligar sons" aria-pressed="true">
+        <button type="button" id="btnSound" class="icon-pill icon-only" title="Ligar ou desligar sons" aria-label="Ligar ou desligar sons" aria-pressed="true">
           <span id="soundIcon">🔊</span>
         </button>
       </div>
     </header>
 
     <!-- ÁREA PRINCIPAL -->
-    <main class="workspace">
+    <main class="workspace" aria-label="Área de criação de nail design">
       <!-- PALCO DO CANVAS -->
       <section class="stage-panel">
         <!-- SELETOR RÁPIDO DOS 5 DEDOS -->
         <div class="finger-bar">
           <span class="finger-bar-label">Dedo selecionado:</span>
           <div class="finger-pills" id="fingerPills" role="tablist" aria-label="Selecionar dedo">
-            <button type="button" class="finger-pill" data-finger="0">👍 Dedão</button>
-            <button type="button" class="finger-pill active" data-finger="1">☝️ Indicador</button>
-            <button type="button" class="finger-pill" data-finger="2">✋ Médio</button>
-            <button type="button" class="finger-pill" data-finger="3">🖐️ Anelar</button>
-            <button type="button" class="finger-pill" data-finger="4">🤙 Mindinho</button>
+            <button type="button" class="finger-pill" role="tab" aria-selected="false" tabindex="-1" data-finger="0">👍 Dedão</button>
+            <button type="button" class="finger-pill active" role="tab" aria-selected="true" tabindex="0" data-finger="1">☝️ Indicador</button>
+            <button type="button" class="finger-pill" role="tab" aria-selected="false" tabindex="-1" data-finger="2">✋ Médio</button>
+            <button type="button" class="finger-pill" role="tab" aria-selected="false" tabindex="-1" data-finger="3">🖐️ Anelar</button>
+            <button type="button" class="finger-pill" role="tab" aria-selected="false" tabindex="-1" data-finger="4">🤙 Mindinho</button>
           </div>
           <div class="finger-quick-ops">
             <button type="button" id="btnApplyAll" class="mini-btn" title="Copiar estilo desta unha para todas as 5 unhas">✨ Todas Iguais</button>
@@ -152,23 +154,46 @@
       </section>
 
       <!-- PAINEL LATERAL DE FERRAMENTAS -->
-      <aside class="tools-panel">
-        <!-- ABAS -->
-        <div class="tabs-grid" id="toolTabs" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="shape">💅 Formato</button>
-          <button type="button" class="tab-btn" data-tab="colors">🎨 Cores</button>
-          <button type="button" class="tab-btn" data-tab="gradient">🌈 Degradê</button>
-          <button type="button" class="tab-btn" data-tab="french">✨ Francesinha</button>
-          <button type="button" class="tab-btn" data-tab="patterns">🐄 Estampas</button>
-          <button type="button" class="tab-btn" data-tab="brushes">🖌️ Pincéis</button>
-          <button type="button" class="tab-btn" data-tab="stickers">💖 Adesivos</button>
-          <button type="button" class="tab-btn" data-tab="hand">🖐️ Mão & Fundo</button>
+      <aside class="tools-panel" aria-label="Ferramentas de personalização">
+        <!-- NAVEGAÇÃO DAS FERRAMENTAS: agrupadas sem remover nenhuma opção -->
+        <div class="tools-heading">
+          <div>
+            <span class="eyebrow">SEU KIT CRIATIVO</span>
+            <h2>Ferramentas de criação</h2>
+            <p>Escolha uma ferramenta e transforme suas unhas.</p>
+          </div>
+          <span class="tools-count">8 ferramentas</span>
+        </div>
+        <div class="tabs-grid" id="toolTabs" role="tablist" aria-label="Categorias de ferramentas">
+          <section class="tool-category" aria-label="Estilo da unha">
+            <h3 class="tool-category-title">Estilo da unha</h3>
+            <div class="tab-category-grid">
+              <button type="button" class="tab-btn active" id="tool-tab-shape" data-tab="shape" role="tab" aria-controls="tab-shape" aria-selected="true" tabindex="0"><span class="tab-icon" aria-hidden="true">💅</span><span class="tab-label">Formato</span></button>
+              <button type="button" class="tab-btn" id="tool-tab-colors" data-tab="colors" role="tab" aria-controls="tab-colors" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🎨</span><span class="tab-label">Cores</span></button>
+              <button type="button" class="tab-btn" id="tool-tab-gradient" data-tab="gradient" role="tab" aria-controls="tab-gradient" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🌈</span><span class="tab-label">Degradê</span></button>
+              <button type="button" class="tab-btn" id="tool-tab-french" data-tab="french" role="tab" aria-controls="tab-french" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">✨</span><span class="tab-label">Francesinha</span></button>
+            </div>
+          </section>
+          <section class="tool-category" aria-label="Decoração">
+            <h3 class="tool-category-title">Decoração</h3>
+            <div class="tab-category-grid">
+              <button type="button" class="tab-btn" id="tool-tab-patterns" data-tab="patterns" role="tab" aria-controls="tab-patterns" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🐄</span><span class="tab-label">Estampas</span></button>
+              <button type="button" class="tab-btn" id="tool-tab-brushes" data-tab="brushes" role="tab" aria-controls="tab-brushes" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🖌️</span><span class="tab-label">Pincéis</span></button>
+              <button type="button" class="tab-btn" id="tool-tab-stickers" data-tab="stickers" role="tab" aria-controls="tab-stickers" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">💖</span><span class="tab-label">Adesivos</span></button>
+            </div>
+          </section>
+          <section class="tool-category" aria-label="Mão e ambiente">
+            <h3 class="tool-category-title">Mão e ambiente</h3>
+            <div class="tab-category-grid">
+              <button type="button" class="tab-btn" id="tool-tab-hand" data-tab="hand" role="tab" aria-controls="tab-hand" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🖐️</span><span class="tab-label">Mão & Fundo</span></button>
+            </div>
+          </section>
         </div>
 
         <!-- CONTEÚDO DAS ABAS -->
         <div class="tab-content-wrap">
           <!-- ABA 1: FORMATO & COMPRIMENTO -->
-          <div class="tab-pane active" id="tab-shape">
+          <div class="tab-pane active" id="tab-shape" role="tabpanel" aria-labelledby="tool-tab-shape">
             <div class="pane-header">
               <h3>Formato da Unha</h3>
               <label class="toggle-chip">
@@ -199,7 +224,7 @@
           </div>
 
           <!-- ABA 2: CORES SÓLIDAS (NEUTRAS, PASTÉIS, VIBRANTES, METÁLICAS) -->
-          <div class="tab-pane" id="tab-colors">
+          <div class="tab-pane" id="tab-colors" role="tabpanel">
             <div class="pane-header">
               <h3>Esmaltes & Cores</h3>
               <label class="toggle-chip">
@@ -218,7 +243,7 @@
           </div>
 
           <!-- ABA 3: DEGRADÊ MULTI-COR (2 A 5 CORES) -->
-          <div class="tab-pane" id="tab-gradient">
+          <div class="tab-pane" id="tab-gradient" role="tabpanel">
             <div class="pane-header">
               <h3>Criador de Degradê</h3>
               <label class="toggle-chip">
@@ -262,7 +287,7 @@
           </div>
 
           <!-- ABA 4: FRANCESINHA -->
-          <div class="tab-pane" id="tab-french">
+          <div class="tab-pane" id="tab-french" role="tabpanel">
             <div class="pane-header">
               <h3>Francesinha & Pontas</h3>
               <label class="toggle-chip">
@@ -319,7 +344,7 @@
           </div>
 
           <!-- ABA 5: ESTAMPAS (PATTERNS) -->
-          <div class="tab-pane" id="tab-patterns">
+          <div class="tab-pane" id="tab-patterns" role="tabpanel">
             <div class="pane-header">
               <h3>Estampas & Texturas</h3>
               <label class="toggle-chip">
@@ -355,7 +380,7 @@
           </div>
 
           <!-- ABA 6: PINCÉIS & GLITTER -->
-          <div class="tab-pane" id="tab-brushes">
+          <div class="tab-pane" id="tab-brushes" role="tabpanel">
             <div class="pane-header">
               <h3>Pincéis & Glitter</h3>
               <button type="button" id="btnZoomForBrush" class="mini-btn primary-soft">🔍 Dar Zoom no Dedo</button>
@@ -416,7 +441,7 @@
           </div>
 
           <!-- ABA 7: ADESIVOS & JOIAS -->
-          <div class="tab-pane" id="tab-stickers">
+          <div class="tab-pane" id="tab-stickers" role="tabpanel">
             <div class="pane-header">
               <h3>Adesivos & Pedrarias</h3>
               <span class="badge-tip">Clique para colar</span>
@@ -431,7 +456,7 @@
           </div>
 
           <!-- ABA 8: MÃO E CENÁRIO -->
-          <div class="tab-pane" id="tab-hand">
+          <div class="tab-pane" id="tab-hand" role="tabpanel">
             <div class="pane-header">
               <h3>Tom de Pele & Cenário</h3>
             </div>
@@ -615,10 +640,10 @@
   </div>
 
   <!-- MODAL 3: COPIAR UNHA PARA OUTROS DEDOS -->
-  <div class="modal-backdrop hidden" id="copyModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop hidden" id="copyModal" role="dialog" aria-modal="true" aria-labelledby="copyModalHeading">
     <div class="modal-card modal-sm">
       <div class="modal-header">
-        <h2>📋 Copiar Unha</h2>
+        <h2 id="copyModalHeading">📋 Copiar Unha</h2>
         <button type="button" class="modal-close" data-close-modal="copyModal">✕</button>
       </div>
       <div class="modal-body">
@@ -633,10 +658,10 @@
   </div>
 
   <!-- MODAL 4: ÁLBUM DO SALÃO -->
-  <div class="modal-backdrop hidden" id="albumModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop hidden" id="albumModal" role="dialog" aria-modal="true" aria-labelledby="albumModalHeading">
     <div class="modal-card modal-md">
       <div class="modal-header">
-        <h2>📸 Álbum de Unhas Criadas</h2>
+        <h2 id="albumModalHeading">📸 Álbum de Unhas Criadas</h2>
         <button type="button" class="modal-close" data-close-modal="albumModal">✕</button>
       </div>
       <div class="modal-body">
@@ -650,10 +675,10 @@
   </div>
 
   <!-- MODAL 5: FOTO POLAROID PARA DOWNLOAD -->
-  <div class="modal-backdrop hidden" id="photoModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop hidden" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoModalHeading">
     <div class="modal-card modal-sm">
       <div class="modal-header">
-        <h2>📷 Sua Foto Ficou Linda!</h2>
+        <h2 id="photoModalHeading">📷 Sua Foto Ficou Linda!</h2>
         <button type="button" class="modal-close" data-close-modal="photoModal">✕</button>
       </div>
       <div class="modal-body center">
@@ -669,7 +694,7 @@
   </div>
 
   <!-- MODAL 6: CONFIRMAÇÃO VISUAL CUSTOMIZADA (ZERO alert/confirm) -->
-  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal-card modal-sm">
       <div class="modal-header">
         <h2 id="confirmTitle">Confirmar</h2>
