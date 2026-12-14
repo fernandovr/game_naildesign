@@ -655,7 +655,9 @@
   var hitCtx = document.createElement('canvas').getContext('2d');
 
   function hitTestNail(sx, sy) {
-    for (var handIdx = 0; handIdx < 2; handIdx++) {
+    var handsToTest = NG.State.data.viewMode === 'zoom' ? [NG.State.data.activeHand] : [0, 1];
+    for (var hi = 0; hi < handsToTest.length; hi++) {
+      var handIdx = handsToTest[hi];
       for (var i = 0; i < 5; i++) {
         var tr = lastTransforms[handIdx][i];
         if (!tr) continue;
