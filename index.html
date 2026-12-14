@@ -259,48 +259,96 @@
             <div id="colorCategories"></div>
           </div>
 
-          <!-- ABA 3: DEGRADÊ MULTI-COR (2 A 5 CORES) -->
+          <!-- ABA 3: DEGRADÊ MULTI-COR -->
           <div class="tab-pane" id="tab-gradient" role="tabpanel" aria-labelledby="tool-tab-gradient">
-            <div class="pane-header">
-              <h3>Criador de Degradê</h3>
-              <label class="toggle-chip">
+            <div class="pane-header gradient-pane-header">
+              <div>
+                <h3>Meu Degradê</h3>
+                <span class="gradient-live-hint">As mudanças aparecem na unha em tempo real.</span>
+              </div>
+              <label class="toggle-chip gradient-all-toggle">
                 <input type="checkbox" id="chkGradAll">
-                <span>Aplicar em todas</span>
+                <span>Nas 5 unhas</span>
               </label>
             </div>
-            
 
-            <div class="grad-preview-box">
-              <div class="grad-preview-bar" id="gradPreviewBar"></div>
-            </div>
-
-            <div class="sub-section">
-              <div class="row-between">
-                <h4>Cores do Degradê (<span id="gradCountLabel">3</span>)</h4>
-                <div class="row-gap-sm">
-                  <button type="button" id="btnAddGradStop" class="mini-btn primary-soft">+ Cor</button>
-                  <button type="button" id="btnInvertGrad" class="mini-btn" title="Inverter ordem das cores">⇄ Inverter</button>
+            <section class="gradient-live-preview" aria-label="Prévia do degradê">
+              <div class="gradient-preview-heading">
+                <span>Prévia na unha</span>
+                <span class="gradient-live-indicator"><i></i> AO VIVO</span>
+              </div>
+              <div class="gradient-preview-stage">
+                <canvas id="gradNailPreview" width="150" height="190" aria-label="Visualização do degradê aplicado em uma unha"></canvas>
+                <div class="gradient-preview-details">
+                  <strong id="gradPreviewName">Seu degradê</strong>
+                  <span id="gradPreviewDescription">Misture as cores e veja o resultado.</span>
+                  <div class="grad-preview-box">
+                    <div class="grad-preview-bar" id="gradPreviewBar"></div>
+                  </div>
+                  <small>Faixa de cores</small>
                 </div>
               </div>
-              <div class="grad-stops-list" id="gradStopsList"></div>
-            </div>
+            </section>
 
-            <div class="sub-section">
-              <h4>Direção do Degradê</h4>
-              <div class="pill-row" id="gradTypeRow">
-                <button type="button" class="opt-pill active" data-gtype="linear-v">↕ Vertical</button>
-                <button type="button" class="opt-pill" data-gtype="linear-h">↔ Horizontal</button>
-                <button type="button" class="opt-pill" data-gtype="diagonal">⤢ Diagonal</button>
-                <button type="button" class="opt-pill" data-gtype="radial">◎ Aura Centro</button>
+            <section class="gradient-editor-section">
+              <div class="gradient-section-heading">
+                <div>
+                  <span class="gradient-step">01 · CORES</span>
+                  <h4>Monte sua mistura</h4>
+                </div>
+                <span class="gradient-stop-count" id="gradCountLabel">3 / 5</span>
               </div>
-            </div>
+              <div class="gradient-stops-list" id="gradStopsList"></div>
+              <div class="gradient-add-row">
+                <button type="button" id="btnAddGradStop" class="gradient-add-btn">
+                  <span>＋</span> Adicionar cor
+                </button>
+                <button type="button" id="btnInvertGrad" class="gradient-invert-btn" title="Inverter a ordem das cores">
+                  ⇄ Inverter cores
+                </button>
+              </div>
+            </section>
 
-            <button type="button" id="btnApplyGradient" class="cta-full">🌈 Aplicar Degradê na Unha</button>
+            <section class="gradient-editor-section">
+              <div class="gradient-section-heading">
+                <div>
+                  <span class="gradient-step">02 · DIREÇÃO</span>
+                  <h4>Como as cores vão misturar?</h4>
+                </div>
+              </div>
+              <div class="gradient-direction-grid" id="gradTypeRow" role="group" aria-label="Direção do degradê">
+                <button type="button" class="gradient-direction-btn" data-gtype="linear-v" aria-pressed="false">
+                  <span class="gradient-direction-icon direction-vertical">↕</span>
+                  <strong>Vertical</strong>
+                  <small>De cima para baixo</small>
+                </button>
+                <button type="button" class="gradient-direction-btn" data-gtype="linear-h" aria-pressed="false">
+                  <span class="gradient-direction-icon direction-horizontal">↔</span>
+                  <strong>Horizontal</strong>
+                  <small>De um lado ao outro</small>
+                </button>
+                <button type="button" class="gradient-direction-btn" data-gtype="diagonal" aria-pressed="false">
+                  <span class="gradient-direction-icon direction-diagonal">⤢</span>
+                  <strong>Diagonal</strong>
+                  <small>Em uma inclinação</small>
+                </button>
+                <button type="button" class="gradient-direction-btn" data-gtype="radial" aria-pressed="false">
+                  <span class="gradient-direction-icon direction-radial">◎</span>
+                  <strong>Radial</strong>
+                  <small>Do centro para fora</small>
+                </button>
+              </div>
+            </section>
 
-            <div class="sub-section">
-              <h4>Combinações Prontas</h4>
+            <section class="gradient-editor-section gradient-presets-section">
+              <div class="gradient-section-heading">
+                <div>
+                  <span class="gradient-step">03 · INSPIRAÇÃO</span>
+                  <h4>Combinações prontas</h4>
+                </div>
+              </div>
               <div class="grad-presets-grid" id="gradPresetsGrid"></div>
-            </div>
+            </section>
           </div>
 
           <!-- ABA 4: FRANCESINHA -->
