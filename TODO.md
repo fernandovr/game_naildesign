@@ -87,3 +87,13 @@
 - [x] Separar a direção aplicada à unha (vertical, horizontal, diagonal ou redonda) do mapa horizontal de cores.
 - [x] Permitir salvar degradês nomeados, persistir a coleção localmente, aplicar novamente e excluir itens salvos.
 - [x] Preservar o uso das combinações prontas e a aplicação em uma ou nas cinco unhas.
+
+
+### Etapa 14 — Editor de Degradê com Pontos Reordenáveis
+- [x] Usar uma única faixa de degradê, removendo a faixa duplicada na área de prévia.
+- [x] Permitir adicionar pontos tocando diretamente na faixa, com cor inicial interpolada da posição clicada.
+- [x] Permitir arrastar os pontos uns sobre os outros e trocar sua ordem sem perder a identidade de cada cor.
+- [x] Oferecer edição da cor e posição exata do ponto selecionado.
+- [x] Remover o limite artificial de cinco cores, com suporte a 20 ou mais pontos.
+- [x] Normalizar posições duplicadas para evitar mapeamentos coincidentes e atualizar o mesmo mapa nas cinco unhas.
+- [x] Manter as quatro direções da unha independentes da faixa horizontal.
