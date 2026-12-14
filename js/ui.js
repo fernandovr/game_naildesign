@@ -202,7 +202,9 @@
     var hint = document.getElementById('stageHint');
 
     if (mode === 'open') {
-      hint.textContent = 'Escolha qualquer unha em uma das mãos para personalizar.';
+      hint.textContent = NG.State.data.editBothHands
+        ? 'As duas mãos estão conectadas: cada mudança vale para ambas.'
+        : 'Escolha qualquer unha em uma das mãos para personalizar.';
       ctaZoom.textContent = '🔍 Pintar este Dedo de Perto';
       ctaZoom.classList.remove('hidden');
       ctaAlbum.classList.remove('hidden');
@@ -855,7 +857,7 @@
     NG.State.markAllDirty();
     NG.Audio.magic();
     syncAllControls();
-    showToast('✨ Ideia mágica aplicada nas 5 unhas!');
+    showToast(NG.State.data.editBothHands ? '✨ Ideia mágica aplicada nas duas mãos!' : '✨ Ideia mágica aplicada nas cinco unhas desta mão!');
   }
 
   function syncAllControls() {
@@ -1065,7 +1067,7 @@
       NG.State.markAllDirty();
       NG.Audio.magic();
       syncAllControls();
-      showToast('✨ Todas as 5 unhas ficaram iguais!');
+      showToast(NG.State.data.editBothHands ? '✨ Os cinco dedos das duas mãos ficaram iguais!' : '✨ Os cinco dedos desta mão ficaram iguais!');
     });
 
     document.getElementById('btnCopyFinger').addEventListener('click', function () {
