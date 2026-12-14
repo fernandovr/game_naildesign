@@ -425,6 +425,11 @@
     return 'gradstop_' + Date.now() + '_' + gradientStopCounter;
   }
 
+  function createGradientStopId() {
+    gradientStopCounter += 1;
+    return 'gradstop_' + Date.now() + '_' + gradientStopCounter;
+  }
+
   function normalizeGradientStops(gradient) {
     if (!gradient || !Array.isArray(gradient.stops)) return;
     gradient.stops = gradient.stops.filter(function (stop) {
@@ -436,7 +441,7 @@
     });
     gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
 
-    // Afasta posições exatamente duplicadas sem impor uma quantidade máxima de cores.
+    // Corrige offsets coincidentes sem impor limite fixo para a quantidade de cores.
     var count = gradient.stops.length;
     var minGap = count > 1 ? Math.min(0.001, 0.9 / (count - 1)) : 0;
     for (var i = 1; i < count; i++) {
@@ -477,7 +482,7 @@
         var stop = getGradientStopById(gradient, marker.getAttribute('data-grad-id'));
         if (!stop) return;
         marker.style.left = (stop.pos * 100) + '%';
-        marker.setAttribute('aria-valuenow', String((stop.pos * 100).toFixed(1)));
+        marker.setAttribute('aria-valuenow', (stop.pos * 100).toFixed(1));
         marker.setAttribute('aria-label', 'Ponto de cor em ' + (stop.pos * 100).toFixed(1) + '%');
         marker.classList.toggle('selected', stop.id === gradientSelectedStopId);
         marker.title = (stop.pos * 100).toFixed(1) + '%';
@@ -493,7 +498,10 @@
       document.getElementById('gradSelectedPositionLabel').textContent =
         (selected.pos * 100).toFixed(1) + '%';
       document.getElementById('gradSelectedColor').value = selected.color;
-      document.getElementById('gradSelectedPosition').value = (selected.pos * 100).toFixed(1);
+      var positionInput = document.getElementById('gradSelectedPosition');
+      if (document.activeElement !== positionInput) {
+        positionInput.value = (selected.pos * 100).toFixed(1);
+      }
       document.getElementById('btnDeleteGradStop').disabled = gradient.stops.length <= 2;
     }
   }
@@ -515,7 +523,7 @@
     var candidate = Math.max(0, Math.min(1, requested));
     var others = gradient.stops.filter(function (item) { return item !== stop; });
 
-    // A cor arrastada atravessa outras cores livremente; só evita duas alças no mesmo pixel.
+    // A cor pode atravessar outras cores; só evita que duas alças ocupem o mesmo ponto.
     for (var attempt = 0; attempt < others.length + 2; attempt++) {
       var collision = null;
       var closest = Infinity;
@@ -593,19 +601,24 @@
     var position = Math.max(0, Math.min(1, requestedPosition));
     var color = sampleGradientColor(gradient, position);
     var stop = { id: createGradientStopId(), color: color, pos: position };
-    if (!placeGradientStop(gradient, stop, position)) {
-      // Inserção nova: procura a posição livre mais próxima em qualquer direção.
-      var gap = Math.min(0.001, 0.9 / Math.max(1, gradient.stops.length));
+    var gap = Math.min(0.001, 0.9 / Math.max(1, gradient.stops.length));
+    var collision = gradient.stops.some(function (item) {
+      return Math.abs(item.pos - position) < gap - 0.0000001;
+    });
+
+    if (collision) {
       var found = false;
       for (var step = 1; step <= gradient.stops.length + 2 && !found; step++) {
         var delta = step * gap;
         var candidates = [position + delta, position - delta];
         for (var c = 0; c < candidates.length; c++) {
-          if (candidates[c] < 0 || candidates[c] > 1) continue;
-          if (gradient.stops.every(function (item) {
-            return Math.abs(item.pos - candidates[c]) >= gap - 0.0000001;
-          })) {
-            stop.pos = candidates[c];
+          var candidate = candidates[c];
+          if (candidate < 0 || candidate > 1) continue;
+          var isFree = gradient.stops.every(function (item) {
+            return Math.abs(item.pos - candidate) >= gap - 0.0000001;
+          });
+          if (isFree) {
+            stop.pos = candidate;
             found = true;
             break;
           }
@@ -613,6 +626,7 @@
       }
       if (!found) return null;
     }
+
     gradient.stops.push(stop);
     gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
     return stop;
@@ -632,7 +646,6 @@
       }
     }
     if (bestGap <= 0.001) return null;
-
     NG.State.pushHistory();
     return addGradientStopAt(gradient, bestPosition);
   }
@@ -646,7 +659,6 @@
     if (placeGradientStop(gradient, stop, percentage / 100)) {
       updateGradientMapVisuals(gradient);
       applyCurrentGradient(false);
-      renderGradientTab();
     }
   }
 
@@ -763,6 +775,7 @@
       marker.className = 'gradient-map-handle';
       marker.setAttribute('data-grad-id', stop.id);
       marker.style.left = (stop.pos * 100) + '%';
+      marker.setAttribute('role', 'slider');
       marker.setAttribute('aria-valuemin', '0');
       marker.setAttribute('aria-valuemax', '100');
       marker.setAttribute('aria-valuenow', (stop.pos * 100).toFixed(1));
