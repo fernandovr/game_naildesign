@@ -77,6 +77,18 @@
         { color: '#ff85c0', pos: 0 },
         { color: '#93c5fd', pos: 1 }
       ];
+    } else {
+      // Mantém todas as cores, mas evita offsets duplicados no CanvasGradient.
+      var gap = Math.min(0.001, 0.9 / (stops.length - 1));
+      for (var i = 1; i < stops.length; i++) {
+        stops[i].pos = Math.max(stops[i].pos, stops[i - 1].pos + gap);
+      }
+      if (stops[stops.length - 1].pos > 1) {
+        stops[stops.length - 1].pos = 1;
+        for (var j = stops.length - 2; j >= 0; j--) {
+          stops[j].pos = Math.min(stops[j].pos, stops[j + 1].pos - gap);
+        }
+      }
     }
 
     var g;
