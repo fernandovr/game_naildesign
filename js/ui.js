@@ -5,6 +5,8 @@
   var historyTransactions = Object.create(null);
   var gradientSelectedStopId = null;
   var gradientStopCounter = 0;
+  var gradientSelectedStopId = null;
+  var gradientStopCounter = 0;
 
   function beginHistoryTransaction(key) {
     if (historyTransactions[key]) return;
@@ -379,14 +381,12 @@
     ctx.translate(canvas.width / 2, canvas.height - 12);
     ctx.scale(scale, scale);
     ctx.translate(-metrics.cx, -metrics.baseY);
-
     NG.Shapes.traceNailPath(ctx, nail.shape, nail.length, 0);
     ctx.save();
     ctx.clip();
     NG.NailRenderer.applyGradientFill(ctx, gradient, metrics);
     ctx.fillRect(0, 0, NG.Shapes.NAIL_CANVAS.w, NG.Shapes.NAIL_CANVAS.h);
     ctx.restore();
-
     NG.Shapes.traceNailPath(ctx, nail.shape, nail.length, 0);
     ctx.strokeStyle = NG.State.getSkinTone().line;
     ctx.lineWidth = 4;
