@@ -37,6 +37,113 @@
     });
   }
 
+  var TOOL_HELP = {
+    shape: [
+      ['Formato', 'Mude o desenho da unha.'],
+      ['Comprimento', 'Escolha unhas curtas ou compridas.'],
+      ['Acabamento', 'Deixe a unha brilhante, fosca ou perolada.']
+    ],
+    colors: [
+      ['Paleta', 'Toque em uma cor para pintar a unha.'],
+      ['Cor livre', 'Escolha qualquer cor e toque em Aplicar Cor.'],
+      ['Aplicar em todas', 'Use a opção no topo para pintar as cinco unhas de uma vez.']
+    ],
+    gradient: [
+      ['Cores', 'Misture de duas a cinco cores.'],
+      ['Posição', 'Mude onde cada cor aparece no degradê.'],
+      ['Direção', 'Escolha como as cores se misturam.'],
+      ['Combinações', 'Toque em uma combinação pronta para experimentar.']
+    ],
+    french: [
+      ['Estilo da ponta', 'Escolha o desenho da francesinha.'],
+      ['Preenchimento', 'Use cor, glitter ou uma estampa na ponta.'],
+      ['Linha de brilho', 'Adicione uma linha brilhante entre as partes.']
+    ],
+    patterns: [
+      ['Estampas', 'Escolha uma estampa para decorar a unha.'],
+      ['Ajustes', 'Mude o tamanho, a rotação e a transparência.'],
+      ['Criar estampa', 'Desenhe uma estampa própria e salve para usar.']
+    ],
+    brushes: [
+      ['Pincéis', 'Escolha um pincel e pinte diretamente na unha.'],
+      ['Zoom', 'Aproxime o dedo para desenhar com mais precisão.'],
+      ['Ajustes', 'Mude a cor, o tamanho e a quantidade de brilho.']
+    ],
+    stickers: [
+      ['Adesivos', 'Toque em um adesivo para colar na unha.'],
+      ['Mover e editar', 'No zoom, arraste para mover. Depois mude o tamanho ou gire.'],
+      ['Criar adesivo', 'Desenhe seu próprio formato e escolha cores e efeitos.']
+    ],
+    hand: [
+      ['Tom de pele', 'Escolha a cor da mão.'],
+      ['Fundo', 'Mude o cenário atrás da mão.']
+    ]
+  };
+
+  function openToolCategory(tabId, selectedButton) {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('#toolTabs [data-tab]'));
+    var button = selectedButton || buttons.find(function (item) {
+      return item.getAttribute('data-tab') === tabId;
+    });
+    if (!button) return;
+
+    NG.State.data.activeTab = tabId;
+    buttons.forEach(function (item) {
+      var selected = item === button;
+      item.classList.toggle('active', selected);
+      if (selected) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+
+    document.querySelectorAll('.tab-pane').forEach(function (pane) {
+      pane.classList.toggle('active', pane.id === 'tab-' + tabId);
+    });
+
+    var icon = button.querySelector('.kit-card-icon');
+    var label = button.querySelector('.kit-card-label');
+    document.getElementById('toolCurrentIcon').textContent = icon ? icon.textContent : '';
+    document.getElementById('toolCurrentTitle').textContent = label ? label.textContent : 'Ferramenta';
+    document.getElementById('kitHome').classList.add('hidden');
+    document.getElementById('toolView').classList.remove('hidden');
+    document.getElementById('toolView').setAttribute('data-tool', tabId);
+    syncViewButtons();
+  }
+
+  function backToKit() {
+    var view = document.getElementById('toolView');
+    if (!view || view.classList.contains('hidden')) return;
+    view.classList.add('hidden');
+    document.getElementById('kitHome').classList.remove('hidden');
+    var buttons = document.querySelectorAll('#toolTabs [data-tab]');
+    buttons.forEach(function (button) {
+      if (button.getAttribute('data-tab') === NG.State.data.activeTab) button.focus();
+    });
+  }
+
+  function showToolHelp() {
+    var tabId = NG.State.data.activeTab;
+    var button = document.querySelector('#toolTabs [data-tab="' + tabId + '"]');
+    var label = button && button.querySelector('.kit-card-label');
+    var title = document.getElementById('toolHelpTitle');
+    var content = document.getElementById('toolHelpContent');
+    title.textContent = 'Ajuda: ' + (label ? label.textContent : 'Ferramenta');
+    content.innerHTML = '';
+
+    var entries = TOOL_HELP[tabId] || [];
+    entries.forEach(function (entry) {
+      var item = document.createElement('div');
+      item.className = 'tool-help-item';
+      var heading = document.createElement('strong');
+      heading.textContent = entry[0];
+      var description = document.createElement('p');
+      description.textContent = entry[1];
+      item.appendChild(heading);
+      item.appendChild(description);
+      content.appendChild(item);
+    });
+    document.getElementById('toolHelpModal').classList.remove('hidden');
+  }
+
   function showToast(msg) {
     var container = document.getElementById('toastContainer');
     var el = document.createElement('div');
@@ -754,7 +861,10 @@
     document.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Escape') return;
       var openModals = Array.prototype.slice.call(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
-      if (!openModals.length) return;
+      if (!openModals.length) {
+        backToKit();
+        return;
+      }
       var currentModal = openModals[openModals.length - 1];
       if (currentModal.id === 'confirmModal') hideConfirm();
       else currentModal.classList.add('hidden');
@@ -769,39 +879,30 @@
       if (cb) cb();
     });
 
-    // Abas
+    // Kit principal: ao escolher uma categoria, a própria sidebar vira a ferramenta.
     document.getElementById('toolTabs').addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-tab]');
       if (!btn) return;
-      var tabId = btn.getAttribute('data-tab');
-      NG.State.data.activeTab = tabId;
-      document.querySelectorAll('#toolTabs .tab-btn').forEach(function (b) {
-        var selected = b === btn;
-        b.classList.toggle('active', selected);
-        b.setAttribute('aria-selected', selected ? 'true' : 'false');
-        b.setAttribute('tabindex', selected ? '0' : '-1');
-      });
-      document.querySelectorAll('.tab-pane').forEach(function (p) {
-        p.classList.toggle('active', p.id === 'tab-' + tabId);
-      });
+      openToolCategory(btn.getAttribute('data-tab'), btn);
       NG.Audio.select();
-      syncViewButtons();
     });
+
+    document.getElementById('btnBackToKit').addEventListener('click', backToKit);
+    document.getElementById('btnToolHelp').addEventListener('click', showToolHelp);
 
     document.getElementById('toolTabs').addEventListener('keydown', function (ev) {
       var current = ev.target.closest('[data-tab]');
       if (!current) return;
-      var tabs = Array.prototype.slice.call(document.querySelectorAll('#toolTabs .tab-btn'));
-      var index = tabs.indexOf(current);
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('#toolTabs [data-tab]'));
+      var index = buttons.indexOf(current);
       var next = index;
-      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % tabs.length;
-      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index + tabs.length - 1) % tabs.length;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % buttons.length;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index + buttons.length - 1) % buttons.length;
       else if (ev.key === 'Home') next = 0;
-      else if (ev.key === 'End') next = tabs.length - 1;
+      else if (ev.key === 'End') next = buttons.length - 1;
       else return;
       ev.preventDefault();
-      tabs[next].focus();
-      tabs[next].click();
+      buttons[next].focus();
     });
 
     // Visões da mão
