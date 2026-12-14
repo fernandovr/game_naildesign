@@ -79,3 +79,11 @@
 - [x] Compartilhar a mesma rotina de Canvas entre a renderização real da unha e sua prévia no editor.
 - [x] Corrigir a substituição prematura do objeto de degradê durante a edição contínua dos sliders.
 - [x] Validar sintaxe dos scripts, estrutura HTML/CSS, mudanças consecutivas de cor/posição, adição de cores e aplicação nas cinco unhas.
+
+
+### Etapa 13 — Editor de Degradê por Mapa e Coleção
+- [x] Substituir sliders individuais por uma faixa horizontal única com marcadores arrastáveis diretamente no mapa de cores.
+- [x] Manter a identidade e a ordem de cada cor, impedindo que os marcadores se cruzem durante o ajuste.
+- [x] Separar a direção aplicada à unha (vertical, horizontal, diagonal ou redonda) do mapa horizontal de cores.
+- [x] Permitir salvar degradês nomeados, persistir a coleção localmente, aplicar novamente e excluir itens salvos.
+- [x] Preservar o uso das combinações prontas e a aplicação em uma ou nas cinco unhas.
