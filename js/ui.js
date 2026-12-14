@@ -1625,12 +1625,10 @@
 
     // Aba Degradê
     document.getElementById('btnAddGradStop').addEventListener('click', function () {
-      var gradient = currentNail().gradient;
-      NG.State.pushHistory();
       var stop = addBalancedGradientStop();
       if (!stop) {
         NG.Audio.pop();
-        showToast('Não há espaço livre suficiente entre os pontos para inserir outra cor.');
+        showToast('Não há espaço livre suficiente para inserir outro ponto.');
         return;
       }
       gradientSelectedStopId = stop.id;
@@ -1673,15 +1671,16 @@
     });
 
     document.getElementById('gradSelectedPosition').addEventListener('input', function (ev) {
+      if (ev.target.value === '') return;
       var value = Number(ev.target.value);
       if (!Number.isFinite(value)) return;
+      var gradient = currentNail().gradient;
+      var stop = getGradientStopById(gradient, gradientSelectedStopId);
+      if (!stop) return;
       if (!historyTransactions['gradient-selected-position']) {
         NG.State.pushHistory();
         historyTransactions['gradient-selected-position'] = true;
       }
-      var gradient = currentNail().gradient;
-      var stop = getGradientStopById(gradient, gradientSelectedStopId);
-      if (!stop) return;
       if (placeGradientStop(gradient, stop, Math.max(0, Math.min(100, value)) / 100)) {
         applyCurrentGradient(false);
         updateGradientMapVisuals(gradient);
@@ -1691,7 +1690,6 @@
       historyTransactions['gradient-selected-position'] = false;
       renderGradientTab();
     });
-
     document.getElementById('btnDeleteGradStop').addEventListener('click', deleteSelectedGradientStop);
 
     document.getElementById('btnInvertGrad').addEventListener('click', function () {
