@@ -107,3 +107,11 @@
 - [x] Remover o limite fixo de cinco cores, suportando 20 ou mais pontos.
 - [x] Evitar posições duplicadas e preservar todos os pontos no renderizador Canvas.
 - [x] Garantir que o mesmo mapa seja aplicado nas cinco unhas quando essa opção estiver ativa.
+
+
+### Etapa 16 — Correção da Orientação das Mãos e Seletor de Dedos
+- [x] Manter a mão esquerda no lado esquerdo e a direita no lado direito, corrigindo a orientação anatômica de cada silhueta.
+- [x] Virar os polegares para dentro, em direção ao centro entre as mãos.
+- [x] Espelhar a miniatura de seleção de dedos conforme a mão ativa.
+- [x] Manter os índices anatômicos dos dedos ligados aos alvos de clique, independentemente da posição visual na miniatura.
+- [x] Validar as posições dos polegares e a seleção dos cinco dedos de ambas as mãos.
