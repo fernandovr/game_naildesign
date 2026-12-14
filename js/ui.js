@@ -2,6 +2,38 @@
   'use strict';
 
   var confirmCallback = null;
+  var historyTransactions = Object.create(null);
+
+  function beginHistoryTransaction(key) {
+    if (historyTransactions[key]) return;
+    NG.State.pushHistory();
+    historyTransactions[key] = true;
+    syncUndoRedoButtons();
+  }
+
+  function endHistoryTransaction(key) {
+    if (!historyTransactions[key]) return;
+    historyTransactions[key] = false;
+    syncUndoRedoButtons();
+  }
+
+  function wireHistoryTransaction(element, key) {
+    if (!element) return;
+    element.addEventListener('pointerdown', function () {
+      beginHistoryTransaction(key);
+    });
+    element.addEventListener('keydown', function (ev) {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', ' ', 'Enter'].indexOf(ev.key) >= 0) {
+        beginHistoryTransaction(key);
+      }
+    });
+    element.addEventListener('change', function () {
+      endHistoryTransaction(key);
+    });
+    element.addEventListener('blur', function () {
+      endHistoryTransaction(key);
+    });
+  }
 
   function showToast(msg) {
     var container = document.getElementById('toastContainer');
@@ -44,7 +76,9 @@
   function syncViewButtons() {
     var mode = NG.State.data.viewMode;
     document.querySelectorAll('.view-btn').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-view') === mode);
+      var selected = b.getAttribute('data-view') === mode;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
     document.getElementById('zoomNav').classList.toggle('hidden', mode !== 'zoom');
 
@@ -78,7 +112,10 @@
   function syncFingerPills() {
     var sel = NG.State.data.selectedFinger;
     document.querySelectorAll('#fingerPills .finger-pill').forEach(function (b) {
-      b.classList.toggle('active', Number(b.getAttribute('data-finger')) === sel);
+      var selected = Number(b.getAttribute('data-finger')) === sel;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-selected', selected ? 'true' : 'false');
+      b.setAttribute('tabindex', selected ? '0' : '-1');
     });
     document.getElementById('zoomFingerTitle').textContent = NG.State.FINGER_NAMES[sel];
   }
@@ -137,6 +174,11 @@
     var wrap = document.getElementById('colorCategories');
     var nail = currentNail();
     wrap.innerHTML = '';
+    var freePicker = document.getElementById('freeColorPicker');
+    var applyFreeColor = document.getElementById('btnApplyFreeColor');
+    if (nail.baseType === 'solid') freePicker.value = nail.solidColor;
+    applyFreeColor.style.backgroundColor = freePicker.value;
+    applyFreeColor.style.color = '#33223f';
 
     NG.State.COLOR_CATEGORIES.forEach(function (cat) {
       var title = document.createElement('div');
@@ -196,6 +238,7 @@
       var colIn = document.createElement('input');
       colIn.type = 'color';
       colIn.value = st.color;
+      wireHistoryTransaction(colIn, 'gradient-color-' + i);
       colIn.addEventListener('input', function () {
         st.color = colIn.value;
         applyCurrentGradient(false);
@@ -206,6 +249,7 @@
       range.min = '0';
       range.max = '100';
       range.value = String(Math.round(st.pos * 100));
+      wireHistoryTransaction(range, 'gradient-position-' + i);
       range.addEventListener('input', function () {
         st.pos = Number(range.value) / 100;
         applyCurrentGradient(false);
@@ -690,11 +734,29 @@
   }
 
   function init(captureCanvasFn) {
-    // Fechar modais
+    // Fechar modais por botão, clique no fundo ou tecla Escape.
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
       });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+      backdrop.addEventListener('click', function (ev) {
+        if (ev.target !== backdrop) return;
+        if (backdrop.id === 'confirmModal') hideConfirm();
+        else backdrop.classList.add('hidden');
+      });
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      var openModals = Array.prototype.slice.call(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+      if (!openModals.length) return;
+      var currentModal = openModals[openModals.length - 1];
+      if (currentModal.id === 'confirmModal') hideConfirm();
+      else currentModal.classList.add('hidden');
+      ev.preventDefault();
     });
 
     document.getElementById('confirmCloseBtn').addEventListener('click', hideConfirm);
@@ -712,7 +774,10 @@
       var tabId = btn.getAttribute('data-tab');
       NG.State.data.activeTab = tabId;
       document.querySelectorAll('#toolTabs .tab-btn').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
+        var selected = b === btn;
+        b.classList.toggle('active', selected);
+        b.setAttribute('aria-selected', selected ? 'true' : 'false');
+        b.setAttribute('tabindex', selected ? '0' : '-1');
       });
       document.querySelectorAll('.tab-pane').forEach(function (p) {
         p.classList.toggle('active', p.id === 'tab-' + tabId);
@@ -867,6 +932,8 @@
     document.getElementById('btnSound').addEventListener('click', function () {
       var on = NG.Audio.toggle();
       document.getElementById('soundIcon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('btnSound').setAttribute('aria-pressed', on ? 'true' : 'false');
+      document.getElementById('btnSound').setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     document.getElementById('btnSurprise').addEventListener('click', applySurpriseIdea);
 
@@ -902,11 +969,10 @@
       applySolidColor(document.getElementById('freeColorPicker').value);
     });
     document.getElementById('freeColorPicker').addEventListener('input', function (ev) {
-      getTargetIndices('chkColorAll').forEach(function (idx) {
-        NG.State.data.nails[idx].baseType = 'solid';
-        NG.State.data.nails[idx].solidColor = ev.target.value;
-        NG.State.markNailDirty(idx);
-      });
+      // A cor escolhida aparece no botão como prévia; só é aplicada ao tocar em Aplicar Cor.
+      var applyBtn = document.getElementById('btnApplyFreeColor');
+      applyBtn.style.backgroundColor = ev.target.value;
+      applyBtn.style.color = '#33223f';
     });
 
     // Aba Degradê
@@ -975,6 +1041,7 @@
       syncAllControls();
     });
 
+    wireHistoryTransaction(document.getElementById('frenchColorPicker'), 'french-color');
     document.getElementById('frenchColorPicker').addEventListener('input', function (ev) {
       getTargetIndices('chkFrenchAll').forEach(function (idx) {
         NG.State.data.nails[idx].french.color = ev.target.value;
@@ -1014,6 +1081,7 @@
     });
 
     ['patScale', 'patRotation', 'patOpacity'].forEach(function (id) {
+      wireHistoryTransaction(document.getElementById(id), 'pattern-' + id);
       document.getElementById(id).addEventListener('input', function (ev) {
         var val = Number(ev.target.value);
         getTargetIndices('chkPatternAll').forEach(function (idx) {
@@ -1076,6 +1144,8 @@
       }
     }
 
+    wireHistoryTransaction(document.getElementById('selStickerScale'), 'sticker-scale');
+    wireHistoryTransaction(document.getElementById('selStickerRot'), 'sticker-rotation');
     document.getElementById('selStickerScale').addEventListener('input', function (ev) {
       withSelectedSticker(function (st) { st.scale = Number(ev.target.value); });
     });
@@ -1125,6 +1195,10 @@
 
     // Álbum
     function saveCurrentToAlbum() {
+      if (NG.State.data.album.length >= 18) {
+        showToast('Seu álbum está cheio. Apague uma criação antes de salvar outra.');
+        return;
+      }
       var thumb = captureCanvasFn();
       var entry = {
         id: 'alb_' + Date.now(),
