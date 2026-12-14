@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Estúdio Mágico de Unhas — Nail Design Infantil</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34">
+            <defs>
+              <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff66b2"/>
+                <stop offset="50%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="36" height="36" rx="12" fill="url(#logoGrad)"/>
+            <path d="M20 7 C14 7 11 13 11 20 L11 29 C11 32 14 34 20 34 C26 34 29 32 29 29 L29 20 C29 13 26 7 20 7 Z" fill="#fff3f8" stroke="#4c1d95" stroke-width="2"/>
+            <path d="M16 13 C15 16 15 21 15.5 25" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path d="M31 9 L32.2 12 L35.2 13.2 L32.2 14.4 L31 17.4 L29.8 14.4 L26.8 13.2 L29.8 12 Z" fill="#fde047"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Estúdio Mágico de Unhas</h1>
+          <span class="brand-sub">Crie, pinte e brilhe no seu salão!</span>
+        </div>
+      </div>
+
+      <!-- SELETOR DE VISÃO DA MÃO -->
+      <nav class="view-switcher" aria-label="Modo de visualização da mão">
+        <button type="button" class="view-btn active" data-view="open" title="Ver a mão aberta para escolher e pintar cada unha">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-4 0v5"/>
+            <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+            <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+            <path d="M6 14v-1a2 2 0 0 0-4 0v3a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8v-5a2 2 0 0 0-4 0v2"/>
+          </svg>
+          <span>Mão Aberta</span>
+        </button>
+        <button type="button" class="view-btn" data-view="zoom" title="Ver o dedo selecionado bem de perto para detalhar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+          <span>Zoom no Dedo</span>
+        </button>
+        <button type="button" class="view-btn" data-view="closed" title="Mostrar a mão fechada exibindo todas as unhas decoradas">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 12c0-3 2.5-5 5-5h4a4 4 0 0 1 4 4v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-3z"/>
+            <path d="M9 11h7M9 14h7M9 17h6"/>
+          </svg>
+          <span>Mão Fechada</span>
+        </button>
+      </nav>
+
+      <!-- AÇÕES RÁPIDAS -->
+      <div class="top-actions">
+        <button type="button" id="btnUndo" class="icon-pill" title="Desfazer última ação" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          <span>Desfazer</span>
+        </button>
+        <button type="button" id="btnRedo" class="icon-pill" title="Refazer ação" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+          <span>Refazer</span>
+        </button>
+        <button type="button" id="btnSurprise" class="icon-pill accent-magic" title="Gerar uma ideia mágica aleatória">
+          <span>✨ Ideia Mágica</span>
+        </button>
+        <button type="button" id="btnAlbum" class="icon-pill" title="Abrir álbum de criações salvas">
+          <span>📸 Álbum</span>
+        </button>
+        <button type="button" id="btnPhoto" class="icon-pill accent-photo" title="Tirar foto e salvar imagem PNG">
+          <span>📷 Foto</span>
+        </button>
+        <button type="button" id="btnSound" class="icon-pill icon-only" title="Ligar ou desligar sons" aria-pressed="true">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="workspace">
+      <!-- PALCO DO CANVAS -->
+      <section class="stage-panel">
+        <!-- SELETOR RÁPIDO DOS 5 DEDOS -->
+        <div class="finger-bar">
+          <span class="finger-bar-label">Dedo selecionado:</span>
+          <div class="finger-pills" id="fingerPills" role="tablist" aria-label="Selecionar dedo">
+            <button type="button" class="finger-pill" data-finger="0">👍 Dedão</button>
+            <button type="button" class="finger-pill active" data-finger="1">☝️ Indicador</button>
+            <button type="button" class="finger-pill" data-finger="2">✋ Médio</button>
+            <button type="button" class="finger-pill" data-finger="3">🖐️ Anelar</button>
+            <button type="button" class="finger-pill" data-finger="4">🤙 Mindinho</button>
+          </div>
+          <div class="finger-quick-ops">
+            <button type="button" id="btnApplyAll" class="mini-btn" title="Copiar estilo desta unha para todas as 5 unhas">✨ Todas Iguais</button>
+            <button type="button" id="btnCopyFinger" class="mini-btn" title="Copiar esta unha para outro dedo">📋 Copiar</button>
+            <button type="button" id="btnClearNail" class="mini-btn danger-soft" title="Limpar apenas esta unha">🧼 Limpar Unha</button>
+          </div>
+        </div>
+
+        <!-- CANVAS INTERATIVO -->
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="gameCanvas" aria-label="Área interativa de desenho das mãos e unhas"></canvas>
+
+          <!-- BARRA FLUTUANTE DE ZOOM / MODO -->
+          <div class="stage-overlay-top">
+            <div class="stage-badge" id="stageHint">
+              Clique em qualquer unha para selecionar ou aplicar o estilo atual!
+            </div>
+            <div class="zoom-nav hidden" id="zoomNav">
+              <button type="button" id="btnPrevFinger" class="zoom-step-btn" title="Dedo anterior">◀ Anterior</button>
+              <span id="zoomFingerTitle" class="zoom-finger-name">Indicador</span>
+              <button type="button" id="btnNextFinger" class="zoom-step-btn" title="Próximo dedo">Próximo ▶</button>
+            </div>
+          </div>
+
+          <!-- BOTÃO FLUTUANTE DE ZOOM RÁPIDO NO DEDO SELECIONADO -->
+          <div class="stage-overlay-bottom">
+            <button type="button" id="btnToggleZoomQuick" class="floating-cta">
+              🔍 Pintar este Dedo de Perto
+            </button>
+            <button type="button" id="btnSaveToAlbum" class="floating-cta secondary hidden">
+              💾 Salvar no Álbum
+            </button>
+          </div>
+
+          <!-- CONTROLES FLUTUANTES DO ADESIVO SELECIONADO -->
+          <div class="sticker-inspector hidden" id="stickerInspector">
+            <span class="sticker-inspector-title">Adesivo selecionado:</span>
+            <label class="inline-range">
+              Tamanho
+              <input type="range" id="selStickerScale" min="0.22" max="1.45" step="0.02" value="0.55">
+            </label>
+            <label class="inline-range">
+              Girar
+              <input type="range" id="selStickerRot" min="-180" max="180" step="2" value="0">
+            </label>
+            <button type="button" id="btnSelStickerFlip" class="mini-btn" title="Espelhar adesivo">↔ Espelhar</button>
+            <button type="button" id="btnSelStickerDup" class="mini-btn" title="Duplicar adesivo">➕ Duplicar</button>
+            <button type="button" id="btnSelStickerDel" class="mini-btn danger-soft" title="Remover adesivo">🗑️ Remover</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAINEL LATERAL DE FERRAMENTAS -->
+      <aside class="tools-panel">
+        <!-- ABAS -->
+        <div class="tabs-grid" id="toolTabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="shape">💅 Formato</button>
+          <button type="button" class="tab-btn" data-tab="colors">🎨 Cores</button>
+          <button type="button" class="tab-btn" data-tab="gradient">🌈 Degradê</button>
+          <button type="button" class="tab-btn" data-tab="french">✨ Francesinha</button>
+          <button type="button" class="tab-btn" data-tab="patterns">🐄 Estampas</button>
+          <button type="button" class="tab-btn" data-tab="brushes">🖌️ Pincéis</button>
+          <button type="button" class="tab-btn" data-tab="stickers">💖 Adesivos</button>
+          <button type="button" class="tab-btn" data-tab="hand">🖐️ Mão & Fundo</button>
+        </div>
+
+        <!-- CONTEÚDO DAS ABAS -->
+        <div class="tab-content-wrap">
+          <!-- ABA 1: FORMATO & COMPRIMENTO -->
+          <div class="tab-pane active" id="tab-shape">
+            <div class="pane-header">
+              <h3>Formato da Unha</h3>
+              <label class="toggle-chip">
+                <input type="checkbox" id="chkShapeAll" checked>
+                <span>Aplicar em todas</span>
+              </label>
+            </div>
+            <div class="shape-grid" id="shapeGrid"></div>
+
+            <div class="sub-section">
+              <h4>Comprimento</h4>
+              <div class="pill-row" id="lengthRow">
+                <button type="button" class="opt-pill" data-length="curta">Curta</button>
+                <button type="button" class="opt-pill active" data-length="media">Média</button>
+                <button type="button" class="opt-pill" data-length="longa">Longa</button>
+                <button type="button" class="opt-pill" data-length="extra_longa">Super Longa</button>
+              </div>
+            </div>
+
+            <div class="sub-section">
+              <h4>Acabamento do Esmalte</h4>
+              <div class="pill-row" id="finishRow">
+                <button type="button" class="opt-pill active" data-finish="brilhante">✨ Brilhante</button>
+                <button type="button" class="opt-pill" data-finish="fosco">☁️ Fosco</button>
+                <button type="button" class="opt-pill" data-finish="perolado">🦪 Perolado</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 2: CORES SÓLIDAS (NEUTRAS, PASTÉIS, VIBRANTES, METÁLICAS) -->
+          <div class="tab-pane" id="tab-colors">
+            <div class="pane-header">
+              <h3>Esmaltes & Cores</h3>
+              <label class="toggle-chip">
+                <input type="checkbox" id="chkColorAll">
+                <span>Aplicar em todas</span>
+              </label>
+            </div>
+
+            <div class="custom-color-bar">
+              <span>Escolher cor livre:</span>
+              <input type="color" id="freeColorPicker" value="#ff7eb6" aria-label="Seletor de cor livre">
+              <button type="button" id="btnApplyFreeColor" class="mini-btn primary-soft">Aplicar Cor</button>
+            </div>
+
+            <div id="colorCategories"></div>
+          </div>
+
+          <!-- ABA 3: DEGRADÊ MULTI-COR (2 A 5 CORES) -->
+          <div class="tab-pane" id="tab-gradient">
+            <div class="pane-header">
+              <h3>Criador de Degradê</h3>
+              <label class="toggle-chip">
+                <input type="checkbox" id="chkGradAll">
+                <span>Aplicar em todas</span>
+              </label>
+            </div>
+            <p class="helper-text">Misture 2 até 5 cores mágicas em cada unha!</p>
+
+            <div class="grad-preview-box">
+              <div class="grad-preview-bar" id="gradPreviewBar"></div>
+            </div>
+
+            <div class="sub-section">
+              <div class="row-between">
+                <h4>Cores do Degradê (<span id="gradCountLabel">3</span>)</h4>
+                <div class="row-gap-sm">
+                  <button type="button" id="btnAddGradStop" class="mini-btn primary-soft">+ Cor</button>
+                  <button type="button" id="btnInvertGrad" class="mini-btn" title="Inverter ordem das cores">⇄ Inverter</button>
+                </div>
+              </div>
+              <div class="grad-stops-list" id="gradStopsList"></div>
+            </div>
+
+            <div class="sub-section">
+              <h4>Direção do Degradê</h4>
+              <div class="pill-row" id="gradTypeRow">
+                <button type="button" class="opt-pill active" data-gtype="linear-v">↕ Vertical</button>
+                <button type="button" class="opt-pill" data-gtype="linear-h">↔ Horizontal</button>
+                <button type="button" class="opt-pill" data-gtype="diagonal">⤢ Diagonal</button>
+                <button type="button" class="opt-pill" data-gtype="radial">◎ Aura Centro</button>
+              </div>
+            </div>
+
+            <button type="button" id="btnApplyGradient" class="cta-full">🌈 Aplicar Degradê na Unha</button>
+
+            <div class="sub-section">
+              <h4>Combinações Prontas</h4>
+              <div class="grad-presets-grid" id="gradPresetsGrid"></div>
+            </div>
+          </div>
+
+          <!-- ABA 4: FRANCESINHA -->
+          <div class="tab-pane" id="tab-french">
+            <div class="pane-header">
+              <h3>Francesinha & Pontas</h3>
+              <label class="toggle-chip">
+                <input type="checkbox" id="chkFrenchAll">
+                <span>Aplicar em todas</span>
+              </label>
+            </div>
+
+            <div class="sub-section">
+              <h4>Estilo da Ponta</h4>
+              <div class="pill-grid" id="frenchStyleGrid">
+                <button type="button" class="opt-pill active" data-fstyle="nenhuma">Sem Francesinha</button>
+                <button type="button" class="opt-pill" data-fstyle="classica">Sorriso Clássica</button>
+                <button type="button" class="opt-pill" data-fstyle="reta">Faixa Reta</button>
+                <button type="button" class="opt-pill" data-fstyle="diagonal">Diagonal</button>
+                <button type="button" class="opt-pill" data-fstyle="dupla">Ponta Dupla</button>
+                <button type="button" class="opt-pill" data-fstyle="meia_lua">Meia-Lua Base</button>
+                <button type="button" class="opt-pill" data-fstyle="coracao_ponta">Coração na Ponta</button>
+              </div>
+            </div>
+
+            <div class="sub-section">
+              <h4>Preenchimento da Ponta</h4>
+              <div class="pill-row" id="frenchFillRow">
+                <button type="button" class="opt-pill active" data-ffill="solid">Cor Sólida</button>
+                <button type="button" class="opt-pill" data-ffill="glitter">✨ Glitter</button>
+                <button type="button" class="opt-pill" data-ffill="pattern">🐄 Estampa</button>
+              </div>
+            </div>
+
+            <div class="sub-section" id="frenchColorSection">
+              <div class="row-between">
+                <h4>Cor da Francesinha</h4>
+                <input type="color" id="frenchColorPicker" value="#ffffff" aria-label="Cor da francesinha">
+              </div>
+              <div class="mini-swatches" id="frenchSwatches"></div>
+            </div>
+
+            <div class="sub-section hidden" id="frenchPatternSection">
+              <h4>Estampa da Ponta</h4>
+              <div class="mini-pattern-row" id="frenchPatternList"></div>
+            </div>
+
+            <div class="sub-section">
+              <label class="toggle-card">
+                <input type="checkbox" id="chkFrenchGlitterLine">
+                <span>✨ Adicionar linha de glitter brilhante na divisão</span>
+              </label>
+              <div class="row-between mt-sm" id="frenchBorderColorRow">
+                <span>Cor da linha de glitter:</span>
+                <div class="mini-swatches inline" id="frenchBorderSwatches"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 5: ESTAMPAS (PATTERNS) -->
+          <div class="tab-pane" id="tab-patterns">
+            <div class="pane-header">
+              <h3>Estampas & Texturas</h3>
+              <label class="toggle-chip">
+                <input type="checkbox" id="chkPatternAll">
+                <span>Aplicar em todas</span>
+              </label>
+            </div>
+
+            <button type="button" id="btnOpenPatternStudio" class="cta-full magic-btn">
+              🎨 Criar Minha Própria Estampa
+            </button>
+
+            <div class="pattern-gallery" id="patternGallery"></div>
+
+            <div class="sub-section">
+              <div class="row-between">
+                <h4>Ajustes da Estampa</h4>
+                <button type="button" id="btnRemovePattern" class="mini-btn danger-soft">Remover Estampa</button>
+              </div>
+              <label class="slider-field">
+                <span>Tamanho da Estampa</span>
+                <input type="range" id="patScale" min="0.35" max="2.2" step="0.05" value="1">
+              </label>
+              <label class="slider-field">
+                <span>Rotação</span>
+                <input type="range" id="patRotation" min="-180" max="180" step="5" value="0">
+              </label>
+              <label class="slider-field">
+                <span>Transparência</span>
+                <input type="range" id="patOpacity" min="0.15" max="1" step="0.05" value="1">
+              </label>
+            </div>
+          </div>
+
+          <!-- ABA 6: PINCÉIS & GLITTER -->
+          <div class="tab-pane" id="tab-brushes">
+            <div class="pane-header">
+              <h3>Pincéis & Glitter</h3>
+              <button type="button" id="btnZoomForBrush" class="mini-btn primary-soft">🔍 Dar Zoom no Dedo</button>
+            </div>
+            <p class="helper-text">Arraste diretamente sobre a unha para pintar ou espalhar glitter!</p>
+
+            <div class="brush-grid" id="brushGrid">
+              <button type="button" class="brush-card active" data-brush="smooth">
+                <span class="brush-ico">🖌️</span>
+                <span>Pincel Liso</span>
+              </button>
+              <button type="button" class="brush-card" data-brush="dotting">
+                <span class="brush-ico">⚪</span>
+                <span>Boleador Poá</span>
+              </button>
+              <button type="button" class="brush-card" data-brush="neon">
+                <span class="brush-ico">🌟</span>
+                <span>Pincel Neon</span>
+              </button>
+              <button type="button" class="brush-card" data-brush="glitter_fine">
+                <span class="brush-ico">✨</span>
+                <span>Glitter Fino</span>
+              </button>
+              <button type="button" class="brush-card" data-brush="glitter_chunky">
+                <span class="brush-ico">💎</span>
+                <span>Glitter Flocado</span>
+              </button>
+              <button type="button" class="brush-card" data-brush="glitter_stars">
+                <span class="brush-ico">⭐</span>
+                <span>Brilho Estrelas</span>
+              </button>
+              <button type="button" class="brush-card" data-brush="eraser">
+                <span class="brush-ico">🧽</span>
+                <span>Borracha</span>
+              </button>
+            </div>
+
+            <div class="sub-section">
+              <div class="row-between">
+                <h4>Cor do Pincel / Glitter</h4>
+                <input type="color" id="brushColorPicker" value="#ffd700" aria-label="Cor do pincel">
+              </div>
+              <div class="mini-swatches" id="brushSwatches"></div>
+            </div>
+
+            <div class="sub-section">
+              <label class="slider-field">
+                <span>Espessura / Área: <strong id="brushSizeVal">14</strong>px</span>
+                <input type="range" id="brushSize" min="3" max="42" step="1" value="14">
+              </label>
+              <label class="slider-field">
+                <span>Intensidade / Densidade</span>
+                <input type="range" id="brushDensity" min="0.2" max="1" step="0.1" value="0.7">
+              </label>
+            </div>
+
+            <button type="button" id="btnClearStrokes" class="mini-btn danger-soft full-w">🧹 Limpar Pintura de Pincel desta Unha</button>
+          </div>
+
+          <!-- ABA 7: ADESIVOS & JOIAS -->
+          <div class="tab-pane" id="tab-stickers">
+            <div class="pane-header">
+              <h3>Adesivos & Pedrarias</h3>
+              <span class="badge-tip">Clique para colar</span>
+            </div>
+
+            <button type="button" id="btnOpenStickerStudio" class="cta-full magic-btn">
+              ⭐ Criar Meu Próprio Adesivo
+            </button>
+
+            <p class="helper-text">Escolha um adesivo abaixo para colar na unha atual. No canvas, arraste para mover!</p>
+            <div class="sticker-gallery" id="stickerGallery"></div>
+          </div>
+
+          <!-- ABA 8: MÃO E CENÁRIO -->
+          <div class="tab-pane" id="tab-hand">
+            <div class="pane-header">
+              <h3>Tom de Pele & Cenário</h3>
+            </div>
+
+            <div class="sub-section">
+              <h4>Tom de Pele</h4>
+              <div class="skin-row" id="skinToneRow"></div>
+            </div>
+
+            <div class="sub-section">
+              <h4>Fundo do Cenário</h4>
+              <div class="backdrop-grid" id="backdropGrid"></div>
+            </div>
+
+            <div class="sub-section">
+              <button type="button" id="btnResetAll" class="mini-btn danger-soft full-w">🔄 Recomeçar Mão Inteira</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL 1: ESTÚDIO CRIADOR DE ESTAMPAS (PATTERNS) -->
+  <div class="modal-backdrop hidden" id="patternModal" role="dialog" aria-modal="true" aria-labelledby="patternModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="patternModalTitle">🎨 Estúdio Criador de Estampas</h2>
+        <button type="button" class="modal-close" data-close-modal="patternModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body studio-layout">
+        <div class="studio-canvas-col">
+          <div class="canvas-checker-wrap">
+            <canvas id="patternCanvas" width="320" height="320"></canvas>
+          </div>
+          <p class="helper-text center">Desenhe! O padrão se repete magicamente nas bordas.</p>
+        </div>
+
+        <div class="studio-controls-col">
+          <div class="studio-preview-row">
+            <div>
+              <span class="mini-label">Repetição 2×2:</span>
+              <canvas id="patternTilePreview" width="110" height="110" class="preview-box"></canvas>
+            </div>
+            <div>
+              <span class="mini-label">Na Unha:</span>
+              <canvas id="patternNailPreview" width="90" height="110" class="preview-box"></canvas>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <h4>Fundo da Estampa</h4>
+            <div class="row-gap-sm wrap">
+              <button type="button" id="patBgTransparent" class="mini-btn active">🏁 Transparente</button>
+              <input type="color" id="patBgColor" value="#ffffff" title="Cor de fundo da estampa">
+              <button type="button" id="patBgApply" class="mini-btn">Usar Cor no Fundo</button>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <h4>Ferramenta de Desenho</h4>
+            <div class="pill-grid" id="patToolGrid">
+              <button type="button" class="opt-pill active" data-ptool="brush">🖌️ Pincel</button>
+              <button type="button" class="opt-pill" data-ptool="dots">⚪ Bolinhas</button>
+              <button type="button" class="opt-pill" data-ptool="cow">🐄 Mancha Vaquinha</button>
+              <button type="button" class="opt-pill" data-ptool="heart">💖 Coração</button>
+              <button type="button" class="opt-pill" data-ptool="star">⭐ Estrela</button>
+              <button type="button" class="opt-pill" data-ptool="diamond">🔶 Losango</button>
+              <button type="button" class="opt-pill" data-ptool="flower">🌸 Florzinha</button>
+              <button type="button" class="opt-pill" data-ptool="eraser">🧽 Borracha</button>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <div class="row-between">
+              <span>Cor do traço/carimbo:</span>
+              <input type="color" id="patDrawColor" value="#4a2511">
+            </div>
+            <label class="slider-field">
+              <span>Tamanho: <strong id="patSizeLabel">22</strong>px</span>
+              <input type="range" id="patDrawSize" min="6" max="64" value="22">
+            </label>
+          </div>
+
+          <div class="row-gap-sm wrap">
+            <button type="button" id="patQuickStripes" class="mini-btn">🦓 Listras</button>
+            <button type="button" id="patQuickGrid" class="mini-btn">🏁 Xadrez</button>
+            <button type="button" id="patQuickCow" class="mini-btn">🐄 Gerar Vaquinha</button>
+            <button type="button" id="patClearCanvas" class="mini-btn danger-soft">🗑️ Limpar</button>
+          </div>
+
+          <div class="sub-section">
+            <label class="text-field">
+              <span>Nome da Estampa:</span>
+              <input type="text" id="patNameInput" maxlength="24" value="Minha Estampa Mágica" placeholder="Ex: Vaquinha Rosa">
+            </label>
+          </div>
+
+          <button type="button" id="patSaveBtn" class="cta-full">✅ Salvar Estampa e Usar na Unha</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ESTÚDIO CRIADOR DE ADESIVOS -->
+  <div class="modal-backdrop hidden" id="stickerModal" role="dialog" aria-modal="true" aria-labelledby="stickerModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="stickerModalTitle">⭐ Estúdio Criador de Adesivos</h2>
+        <button type="button" class="modal-close" data-close-modal="stickerModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body studio-layout">
+        <div class="studio-canvas-col">
+          <div class="canvas-checker-wrap">
+            <canvas id="stickerStudioCanvas" width="300" height="300"></canvas>
+          </div>
+          <div id="stickerDrawControls" class="draw-shape-bar hidden">
+            <label class="toggle-chip">
+              <input type="checkbox" id="stkMirrorToggle" checked>
+              <span>🦋 Simetria Espelhada</span>
+            </label>
+            <button type="button" id="stkClearCustomShape" class="mini-btn danger-soft">Limpar Traço</button>
+          </div>
+          <p class="helper-text center" id="stickerCanvasHint">Preview em tempo real do seu adesivo!</p>
+        </div>
+
+        <div class="studio-controls-col">
+          <div class="sub-section">
+            <h4>1. Formato do Adesivo</h4>
+            <div class="pill-row" id="stkModeRow">
+              <button type="button" class="opt-pill active" data-smode="preset">Formas Prontas</button>
+              <button type="button" class="opt-pill" data-smode="draw">✏️ Desenhar Meu Formato</button>
+            </div>
+            <div class="shape-mini-grid" id="stkShapeGrid"></div>
+          </div>
+
+          <div class="sub-section">
+            <h4>2. Cor ou Textura do Adesivo</h4>
+            <div class="pill-row" id="stkFillTypeRow">
+              <button type="button" class="opt-pill active" data-sfill="solid">Cor Lisa</button>
+              <button type="button" class="opt-pill" data-sfill="gradient">Degradê</button>
+              <button type="button" class="opt-pill" data-sfill="stripes">Listras</button>
+              <button type="button" class="opt-pill" data-sfill="dots">Bolinhas</button>
+              <button type="button" class="opt-pill" data-sfill="holo">Holográfico</button>
+              <button type="button" class="opt-pill" data-sfill="pattern">Estampa</button>
+            </div>
+            <div class="row-gap-sm mt-sm wrap" id="stkColorsRow">
+              <label class="color-chip">Cor 1 <input type="color" id="stkColor1" value="#ff4fa3"></label>
+              <label class="color-chip" id="stkColor2Wrap">Cor 2 <input type="color" id="stkColor2" value="#ffd166"></label>
+            </div>
+            <div class="mini-pattern-row hidden mt-sm" id="stkPatternRow"></div>
+          </div>
+
+          <div class="sub-section">
+            <h4>3. Borda & Efeito Glitter</h4>
+            <div class="pill-row" id="stkBorderRow">
+              <button type="button" class="opt-pill active" data-sborder="white">Borda Branca</button>
+              <button type="button" class="opt-pill" data-sborder="gold">Dourada</button>
+              <button type="button" class="opt-pill" data-sborder="dark">Cartoon</button>
+              <button type="button" class="opt-pill" data-sborder="none">Sem Borda</button>
+            </div>
+            <div class="pill-row mt-sm" id="stkGlitterRow">
+              <button type="button" class="opt-pill active" data-sglitter="none">Sem Glitter</button>
+              <button type="button" class="opt-pill" data-sglitter="fine">✨ Glitter Fino</button>
+              <button type="button" class="opt-pill" data-sglitter="chunky">💎 Glitter Flocado</button>
+              <button type="button" class="opt-pill" data-sglitter="gem">🔮 Strass 3D</button>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <label class="text-field">
+              <span>Nome do Adesivo:</span>
+              <input type="text" id="stkNameInput" maxlength="24" value="Meu Adesivo Brilhante">
+            </label>
+          </div>
+
+          <button type="button" id="stkSaveBtn" class="cta-full">💖 Salvar e Colar na Unha</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: COPIAR UNHA PARA OUTROS DEDOS -->
+  <div class="modal-backdrop hidden" id="copyModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>📋 Copiar Unha</h2>
+        <button type="button" class="modal-close" data-close-modal="copyModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">Escolha para quais dedos deseja copiar o visual completo de <strong id="copySourceName">Indicador</strong>:</p>
+        <div class="copy-targets" id="copyTargets"></div>
+        <div class="modal-footer-btns">
+          <button type="button" class="mini-btn" data-close-modal="copyModal">Cancelar</button>
+          <button type="button" id="btnConfirmCopy" class="mini-btn primary-soft">Copiar Agora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ÁLBUM DO SALÃO -->
+  <div class="modal-backdrop hidden" id="albumModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h2>📸 Álbum de Unhas Criadas</h2>
+        <button type="button" class="modal-close" data-close-modal="albumModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="row-between mb-sm">
+          <p class="helper-text">Suas criações salvas ficam guardadas aqui no navegador!</p>
+          <button type="button" id="btnSaveCurrentAlbum" class="mini-btn primary-soft">💾 Salvar Mão Atual</button>
+        </div>
+        <div class="album-grid" id="albumGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: FOTO POLAROID PARA DOWNLOAD -->
+  <div class="modal-backdrop hidden" id="photoModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>📷 Sua Foto Ficou Linda!</h2>
+        <button type="button" class="modal-close" data-close-modal="photoModal">✕</button>
+      </div>
+      <div class="modal-body center">
+        <div class="polaroid-frame">
+          <img id="photoPreviewImg" alt="Foto da mão com unhas decoradas">
+          <div class="polaroid-caption">Estúdio Mágico de Unhas ✨</div>
+        </div>
+        <div class="modal-footer-btns center-btns">
+          <a id="btnDownloadPng" class="cta-full" download="minhas-unhas-magicas.png" href="#">⬇️ Baixar Imagem PNG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CONFIRMAÇÃO VISUAL CUSTOMIZADA (ZERO alert/confirm) -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirmar</h2>
+        <button type="button" class="modal-close" id="confirmCloseBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-msg"></p>
+        <div class="modal-footer-btns">
+          <button type="button" id="confirmCancelBtn" class="mini-btn">Cancelar</button>
+          <button type="button" id="confirmOkBtn" class="mini-btn danger-soft">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICAÇÕES TOAST VISUAIS -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- SCRIPTS CLÁSSICOS 100% OFFLINE (COMPATÍVEL COM file://) -->
+  <script src="js/audio.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/nailRenderer.js"></script>
+  <script src="js/handRenderer.js"></script>
+  <script src="js/patternStudio.js"></script>
+  <script src="js/stickerStudio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
