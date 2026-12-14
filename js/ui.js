@@ -347,116 +347,249 @@
     syncAllControls();
   }
 
+  function gradientStopsCss(gradient) {
+    var stops = (gradient.stops || []).slice().sort(function (a, b) { return a.pos - b.pos; });
+    return stops.map(function (stop) {
+      var position = Math.max(0, Math.min(100, Math.round(Number(stop.pos) * 100)));
+      return stop.color + ' ' + position + '%';
+    }).join(', ');
+  }
+
+  function gradientCssBackground(gradient) {
+    var stopsCss = gradientStopsCss(gradient);
+    if (gradient.type === 'radial') return 'radial-gradient(circle, ' + stopsCss + ')';
+    var angles = { 'linear-v': '180deg', 'linear-h': '90deg', diagonal: '135deg' };
+    return 'linear-gradient(' + (angles[gradient.type] || angles['linear-v']) + ', ' + stopsCss + ')';
+  }
+
+  function renderGradientPreviews(gradient) {
+    var bar = document.getElementById('gradPreviewBar');
+    bar.style.background = gradientCssBackground(gradient);
+
+    var canvas = document.getElementById('gradNailPreview');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var nail = currentNail();
+    var metrics = NG.Shapes.getNailMetrics(nail.shape, nail.length);
+    var scale = Math.min(
+      (canvas.width - 24) / (metrics.hw * 2.65),
+      (canvas.height - 28) / (metrics.bodyH + 58)
+    );
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height - 12);
+    ctx.scale(scale, scale);
+    ctx.translate(-metrics.cx, -metrics.baseY);
+
+    NG.Shapes.traceNailPath(ctx, nail.shape, nail.length, 0);
+    ctx.save();
+    ctx.clip();
+    NG.NailRenderer.applyGradientFill(ctx, gradient, metrics);
+    ctx.fillRect(0, 0, NG.Shapes.NAIL_CANVAS.w, NG.Shapes.NAIL_CANVAS.h);
+    ctx.restore();
+
+    NG.Shapes.traceNailPath(ctx, nail.shape, nail.length, 0);
+    ctx.strokeStyle = NG.State.getSkinTone().line;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+
+    var descriptions = {
+      'linear-v': 'As cores descem do topo até a base.',
+      'linear-h': 'As cores passam de um lado ao outro.',
+      diagonal: 'As cores atravessam a unha na diagonal.',
+      radial: 'A mistura começa no centro e se espalha.'
+    };
+    document.getElementById('gradPreviewDescription').textContent =
+      descriptions[gradient.type] || descriptions['linear-v'];
+  }
+
+  function interpolateGradientColor(a, b, amount) {
+    function toRgb(hex) {
+      var value = String(hex || '#000000').replace('#', '');
+      if (value.length === 3) value = value.split('').map(function (c) { return c + c; }).join('');
+      var number = parseInt(value, 16);
+      return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+    }
+    var ca = toRgb(a);
+    var cb = toRgb(b);
+    var rgb = ca.map(function (value, index) {
+      return Math.round(value + (cb[index] - value) * amount);
+    });
+    return '#' + rgb.map(function (value) {
+      return value.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  function addBalancedGradientStop() {
+    var gradient = currentNail().gradient;
+    var stops = gradient.stops;
+    if (stops.length >= 5) return false;
+
+    var sorted = stops.slice().sort(function (a, b) { return a.pos - b.pos; });
+    var anchors = [{ pos: 0, color: sorted[0].color, stop: null }]
+      .concat(sorted)
+      .concat([{ pos: 1, color: sorted[sorted.length - 1].color, stop: null }]);
+    var bestGap = 0;
+    var left = anchors[0];
+    var right = anchors[1];
+
+    for (var i = 0; i < anchors.length - 1; i++) {
+      var gap = anchors[i + 1].pos - anchors[i].pos;
+      if (gap > bestGap) {
+        bestGap = gap;
+        left = anchors[i];
+        right = anchors[i + 1];
+      }
+    }
+    if (bestGap < 0.01) return false;
+
+    var position = Math.round(((left.pos + right.pos) / 2) * 100) / 100;
+    var color = interpolateGradientColor(left.color, right.color, 0.5);
+    stops.push({ color: color, pos: position });
+    stops.sort(function (a, b) { return a.pos - b.pos; });
+    return true;
+  }
+
   function renderGradientTab() {
     var nail = currentNail();
     var grad = nail.gradient;
-    var stops = grad.stops;
+    if (!grad || !Array.isArray(grad.stops) || grad.stops.length < 2) {
+      nail.gradient = {
+        type: 'linear-v',
+        stops: [{ color: '#ff85c0', pos: 0 }, { color: '#93c5fd', pos: 1 }]
+      };
+      grad = nail.gradient;
+    }
 
-    document.getElementById('gradCountLabel').textContent = String(stops.length);
-    document.getElementById('btnAddGradStop').disabled = stops.length >= 5;
-
-    var sorted = stops.slice().sort(function (a, b) { return a.pos - b.pos; });
-    var cssStops = sorted.map(function (s) {
-      return s.color + ' ' + Math.round(s.pos * 100) + '%';
-    }).join(', ');
-    document.getElementById('gradPreviewBar').style.background = 'linear-gradient(90deg, ' + cssStops + ')';
+    document.getElementById('gradCountLabel').textContent = grad.stops.length + ' / 5';
+    document.getElementById('btnAddGradStop').disabled = grad.stops.length >= 5;
+    renderGradientPreviews(grad);
 
     var list = document.getElementById('gradStopsList');
     list.innerHTML = '';
-    stops.forEach(function (st, i) {
+
+    grad.stops.forEach(function (stop, index) {
       var row = document.createElement('div');
-      row.className = 'grad-stop-item';
+      row.className = 'gradient-stop-card';
 
-      var colIn = document.createElement('input');
-      colIn.type = 'color';
-      colIn.value = st.color;
-      wireHistoryTransaction(colIn, 'gradient-color-' + i);
-      colIn.addEventListener('input', function () {
-        st.color = colIn.value;
-        applyCurrentGradient(false);
+      var head = document.createElement('div');
+      head.className = 'gradient-stop-head';
+
+      var title = document.createElement('strong');
+      title.className = 'gradient-stop-title';
+      title.textContent = 'Cor ' + (index + 1);
+
+      var color = document.createElement('input');
+      color.type = 'color';
+      color.className = 'gradient-stop-color';
+      color.value = stop.color;
+      color.setAttribute('aria-label', 'Cor ' + (index + 1));
+      wireHistoryTransaction(color, 'gradient-color-' + index);
+      color.addEventListener('input', function () {
+        stop.color = color.value;
+        renderGradientPreviews(grad);
       });
 
-      var range = document.createElement('input');
-      range.type = 'range';
-      range.min = '0';
-      range.max = '100';
-      range.value = String(Math.round(st.pos * 100));
-      wireHistoryTransaction(range, 'gradient-position-' + i);
-      range.addEventListener('input', function () {
-        st.pos = Number(range.value) / 100;
-        applyCurrentGradient(false);
-      });
+      var positionLabel = document.createElement('output');
+      positionLabel.className = 'gradient-stop-position';
+      positionLabel.textContent = Math.round(stop.pos * 100) + '%';
 
-      var delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'mini-btn danger-soft';
-      delBtn.textContent = '✕';
-      delBtn.disabled = stops.length <= 2;
-      delBtn.title = 'Remover esta cor do degradê';
-      delBtn.addEventListener('click', function () {
-        if (stops.length <= 2) return;
+      var deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'gradient-stop-delete';
+      deleteButton.textContent = '×';
+      deleteButton.disabled = grad.stops.length <= 2;
+      deleteButton.title = 'Remover Cor ' + (index + 1);
+      deleteButton.setAttribute('aria-label', 'Remover Cor ' + (index + 1));
+      deleteButton.addEventListener('click', function () {
+        if (grad.stops.length <= 2) return;
         NG.State.pushHistory();
-        stops.splice(i, 1);
+        grad.stops.splice(index, 1);
         applyCurrentGradient(false);
         renderGradientTab();
+        NG.Audio.pop();
       });
 
-      row.appendChild(colIn);
-      row.appendChild(range);
-      row.appendChild(delBtn);
+      head.appendChild(title);
+      head.appendChild(color);
+      head.appendChild(positionLabel);
+      head.appendChild(deleteButton);
+
+      var position = document.createElement('input');
+      position.type = 'range';
+      position.className = 'gradient-stop-range';
+      position.min = '0';
+      position.max = '100';
+      position.step = '1';
+      position.value = String(Math.max(0, Math.min(100, Math.round(Number(stop.pos) * 100))));
+      position.setAttribute('aria-label', 'Posição da Cor ' + (index + 1));
+      wireHistoryTransaction(position, 'gradient-position-' + index);
+      position.addEventListener('input', function () {
+        stop.pos = Number(position.value) / 100;
+        positionLabel.textContent = position.value + '%';
+        renderGradientPreviews(grad);
+        applyCurrentGradient(false);
+      });
+
+      row.appendChild(head);
+      row.appendChild(position);
       list.appendChild(row);
     });
 
-    document.querySelectorAll('#gradTypeRow [data-gtype]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-gtype') === grad.type);
+    document.querySelectorAll('#gradTypeRow [data-gtype]').forEach(function (button) {
+      var selected = button.getAttribute('data-gtype') === grad.type;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
 
-    var pGrid = document.getElementById('gradPresetsGrid');
-    pGrid.innerHTML = '';
-    NG.State.GRADIENT_PRESETS.forEach(function (pr) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'grad-preset-btn';
+    var presetGrid = document.getElementById('gradPresetsGrid');
+    presetGrid.innerHTML = '';
+    NG.State.GRADIENT_PRESETS.forEach(function (preset) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'grad-preset-btn';
+
       var chip = document.createElement('div');
       chip.className = 'grad-preset-chip';
-      chip.style.background = 'linear-gradient(90deg, ' + pr.stops.map(function (s) {
-        return s.color + ' ' + Math.round(s.pos * 100) + '%';
-      }).join(', ') + ')';
-      var nm = document.createElement('span');
-      nm.textContent = pr.name;
-      btn.appendChild(chip);
-      btn.appendChild(nm);
-      btn.addEventListener('click', function () {
+      chip.style.background = gradientCssBackground(preset);
+
+      var name = document.createElement('span');
+      name.textContent = preset.name;
+      button.appendChild(chip);
+      button.appendChild(name);
+
+      button.addEventListener('click', function () {
         NG.State.pushHistory();
         getTargetIndices('chkGradAll').forEach(function (idx) {
-          var n = NG.State.data.nails[idx];
-          n.baseType = 'gradient';
-          n.gradient = {
-            type: pr.type,
-            stops: NG.State.cloneData(pr.stops)
+          var target = NG.State.data.nails[idx];
+          target.baseType = 'gradient';
+          target.gradient = {
+            type: preset.type,
+            stops: NG.State.cloneData(preset.stops)
           };
           NG.State.markNailDirty(idx);
         });
         NG.Audio.magic();
         syncAllControls();
       });
-      pGrid.appendChild(btn);
+      presetGrid.appendChild(button);
     });
   }
 
   function applyCurrentGradient(recordHistory) {
     if (recordHistory) NG.State.pushHistory();
-    var srcGrad = NG.State.cloneData(currentNail().gradient);
+    var sourceGradient = NG.State.cloneData(currentNail().gradient);
+
     getTargetIndices('chkGradAll').forEach(function (idx) {
-      var n = NG.State.data.nails[idx];
-      n.baseType = 'gradient';
-      n.gradient = NG.State.cloneData(srcGrad);
+      var nail = NG.State.data.nails[idx];
+      nail.baseType = 'gradient';
+      nail.gradient = NG.State.cloneData(sourceGradient);
       NG.State.markNailDirty(idx);
     });
-    var sorted = srcGrad.stops.slice().sort(function (a, b) { return a.pos - b.pos; });
-    document.getElementById('gradPreviewBar').style.background = 'linear-gradient(90deg, ' + sorted.map(function (s) {
-      return s.color + ' ' + Math.round(s.pos * 100) + '%';
-    }).join(', ') + ')';
+
+    renderGradientPreviews(sourceGradient);
     syncUndoRedoButtons();
   }
 
@@ -1204,38 +1337,33 @@
 
     // Aba Degradê
     document.getElementById('btnAddGradStop').addEventListener('click', function () {
-      var stops = currentNail().gradient.stops;
-      if (stops.length >= 5) return;
+      if (currentNail().gradient.stops.length >= 5) return;
       NG.State.pushHistory();
-      var extraCols = ['#a855f7', '#2dd4bf', '#fb7185', '#fde047', '#60a5fa'];
-      stops.push({ color: extraCols[stops.length % extraCols.length], pos: 0.75 });
+      if (!addBalancedGradientStop()) return;
       applyCurrentGradient(false);
       renderGradientTab();
+      NG.Audio.pop();
     });
 
     document.getElementById('btnInvertGrad').addEventListener('click', function () {
       NG.State.pushHistory();
       var stops = currentNail().gradient.stops;
-      stops.forEach(function (s) { s.pos = Math.round((1 - s.pos) * 100) / 100; });
+      stops.forEach(function (stop) {
+        stop.pos = Math.round((1 - stop.pos) * 100) / 100;
+      });
       applyCurrentGradient(false);
-      NG.Audio.pop();
       renderGradientTab();
+      NG.Audio.pop();
     });
 
     document.getElementById('gradTypeRow').addEventListener('click', function (ev) {
-      var btn = ev.target.closest('[data-gtype]');
-      if (!btn) return;
+      var button = ev.target.closest('[data-gtype]');
+      if (!button) return;
       NG.State.pushHistory();
-      currentNail().gradient.type = btn.getAttribute('data-gtype');
+      currentNail().gradient.type = button.getAttribute('data-gtype');
       applyCurrentGradient(false);
-      NG.Audio.select();
       renderGradientTab();
-    });
-
-    document.getElementById('btnApplyGradient').addEventListener('click', function () {
-      applyCurrentGradient(true);
-      NG.Audio.magic();
-      showToast('🌈 Degradê aplicado!');
+      NG.Audio.select();
     });
 
     // Aba Francesinha
