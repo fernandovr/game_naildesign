@@ -759,11 +759,11 @@
         if (item.hands && item.hands.length === 2) {
           NG.State.data.hands = NG.State.cloneData(item.hands);
         } else {
-          var legacyDesign = NG.State.cloneData(item.nails || NG.State.createDefaultNail);
-          if (Array.isArray(legacyDesign)) {
-            NG.State.data.hands[0].nails = NG.State.cloneData(legacyDesign);
-            NG.State.data.hands[1].nails = NG.State.cloneData(legacyDesign);
-          }
+          var legacyDesign = Array.isArray(item.nails)
+            ? NG.State.cloneData(item.nails)
+            : [0, 1, 2, 3, 4].map(function (idx) { return NG.State.createDefaultNail(idx); });
+          NG.State.data.hands[0].nails = NG.State.cloneData(legacyDesign);
+          NG.State.data.hands[1].nails = NG.State.cloneData(legacyDesign);
         }
         NG.State.data.activeHand = 0;
         NG.State.data.editBothHands = false;
@@ -1123,7 +1123,11 @@
     });
 
     document.getElementById('btnResetAll').addEventListener('click', function () {
-      showConfirm('Recomeçar Mão Inteira', 'Quer começar um novo design limpando todas as 5 unhas?', function () {
+      var resetBoth = NG.State.data.editBothHands;
+      showConfirm(
+        resetBoth ? 'Recomeçar as duas mãos' : 'Recomeçar esta mão',
+        resetBoth ? 'Quer limpar as dez unhas das duas mãos?' : 'Quer limpar as cinco unhas desta mão?',
+        function () {
         NG.State.pushHistory();
         for (var i = 0; i < 5; i++) {
           NG.State.data.nails[i] = NG.State.createDefaultNail(i);
@@ -1132,8 +1136,9 @@
         NG.State.markAllDirty();
         NG.Audio.pop();
         syncAllControls();
-        showToast('Tudo limpinho para uma nova criação!');
-      });
+        showToast(resetBoth ? 'As duas mãos estão prontas para um novo design!' : 'Esta mão está pronta para um novo design!');
+        }
+      );
     });
 
     // Undo / Redo / Som / Ideia Mágica
