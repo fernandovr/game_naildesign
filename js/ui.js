@@ -450,16 +450,16 @@
       var stop = gradient.stops[index];
       if (!stop) return;
       marker.style.left = (stop.pos * 100) + '%';
-      marker.setAttribute('aria-valuenow', String(Math.round(stop.pos * 100)));
-      marker.setAttribute('aria-label', 'Cor ' + (index + 1) + ', ' + Math.round(stop.pos * 100) + ' por cento');
-      marker.title = 'Cor ' + (index + 1) + ' · ' + Math.round(stop.pos * 100) + '%';
+      marker.setAttribute('aria-valuenow', String(Math.round(stop.pos * 100 + 0.000001)));
+      marker.setAttribute('aria-label', 'Cor ' + (index + 1) + ', ' + Math.round(stop.pos * 100 + 0.000001) + ' por cento');
+      marker.title = 'Cor ' + (index + 1) + ' · ' + Math.round(stop.pos * 100 + 0.000001) + '%';
       var dot = marker.querySelector('.gradient-map-handle-color');
       if (dot) dot.style.background = stop.color;
     });
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-grad-position]'), function (output) {
       var stop = gradient.stops[Number(output.getAttribute('data-grad-position'))];
-      if (stop) output.textContent = Math.round(stop.pos * 100) + '%';
+      if (stop) output.textContent = Math.round(stop.pos * 100 + 0.000001) + '%';
     });
   }
 
@@ -600,9 +600,9 @@
       marker.style.left = (stop.pos * 100) + '%';
       marker.setAttribute('aria-valuemin', '0');
       marker.setAttribute('aria-valuemax', '100');
-      marker.setAttribute('aria-valuenow', String(Math.round(stop.pos * 100)));
-      marker.setAttribute('aria-label', 'Cor ' + (index + 1) + ', ' + Math.round(stop.pos * 100) + ' por cento');
-      marker.title = 'Cor ' + (index + 1) + ' · ' + Math.round(stop.pos * 100) + '%';
+      marker.setAttribute('aria-valuenow', String(Math.round(stop.pos * 100 + 0.000001)));
+      marker.setAttribute('aria-label', 'Cor ' + (index + 1) + ', ' + Math.round(stop.pos * 100 + 0.000001) + ' por cento');
+      marker.title = 'Cor ' + (index + 1) + ' · ' + Math.round(stop.pos * 100 + 0.000001) + '%';
 
       var markerColor = document.createElement('span');
       markerColor.className = 'gradient-map-handle-color';
@@ -653,7 +653,7 @@
       var positionLabel = document.createElement('output');
       positionLabel.className = 'gradient-color-position';
       positionLabel.setAttribute('data-grad-position', String(index));
-      positionLabel.textContent = Math.round(stop.pos * 100) + '%';
+      positionLabel.textContent = Math.round(stop.pos * 100 + 0.000001) + '%';
 
       var deleteButton = document.createElement('button');
       deleteButton.type = 'button';
