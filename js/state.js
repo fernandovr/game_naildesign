@@ -390,9 +390,10 @@
   }
 
   function saveAlbumEntry(entry) {
+    if (state.album.length >= 18) return false;
     state.album.unshift(entry);
-    if (state.album.length > 18) state.album.pop();
     safeSet(STORAGE_ALBUM, state.album);
+    return true;
   }
 
   function deleteAlbumEntry(id) {
