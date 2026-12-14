@@ -334,10 +334,6 @@ html, body {
   pointer-events: none;
 }
 
-.stage-overlay-bottom.corner-right {
-  justify-content: flex-end;
-}
-
 .floating-cta {
   pointer-events: auto;
   border: 2px solid #fff;
