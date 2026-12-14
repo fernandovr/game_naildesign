@@ -70,3 +70,12 @@
 - [x] Reduzir o tamanho inicial da estampa na unha e permitir ajuste ao vivo antes de salvar.
 - [x] Reorganizar a escolha de fundo, cor, tamanho do traço, padrões rápidos e nome.
 - [x] Validar sintaxe dos scripts, IDs HTML, referências dos controles e integridade do CSS.
+
+### Etapa 12 — Redesign e Correção do Criador de Degradê
+- [x] Reorganizar a categoria em prévia ao vivo na unha, edição das cores, direção e combinações prontas.
+- [x] Exibir cada stop com seletor de cor, slider de posição e percentual legível.
+- [x] Adicionar novas cores no maior intervalo livre, com cor intermediária calculada, mantendo o limite de 2 a 5 cores.
+- [x] Fazer cores, posições e direções atualizarem a unha em tempo real e respeitarem a opção de aplicar nas cinco unhas.
+- [x] Compartilhar a mesma rotina de Canvas entre a renderização real da unha e sua prévia no editor.
+- [x] Corrigir a substituição prematura do objeto de degradê durante a edição contínua dos sliders.
+- [x] Validar sintaxe dos scripts, estrutura HTML/CSS, mudanças consecutivas de cor/posição, adição de cores e aplicação nas cinco unhas.
