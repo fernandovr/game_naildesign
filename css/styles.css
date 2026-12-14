@@ -2139,3 +2139,292 @@ h4 {
     transition-duration: .01ms !important;
   }
 }
+
+
+
+/* =========================================================
+   KIT SIMPLES + FERRAMENTA EM TELA CHEIA NA SIDEBAR
+   A grade só aparece na entrada. Ao escolher, ela é substituída
+   pelas opções da ferramenta selecionada.
+   ========================================================= */
+.kit-home {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px 12px 14px;
+  background: #fff;
+}
+
+.kit-home-title {
+  margin: 8px 4px 11px;
+  color: #76668a;
+  font-size: .88rem;
+  font-weight: 900;
+  letter-spacing: -.015em;
+}
+
+.tabs-grid.kit-grid {
+  display: grid;
+  flex: initial;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.kit-grid .kit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 96px;
+  padding: 9px 4px 8px;
+  border: 1px solid #e9e1f1;
+  border-radius: 17px;
+  background: #fff;
+  color: #5e4e70;
+  box-shadow: 0 3px 10px rgba(73, 48, 112, .045);
+  text-align: center;
+  transition: transform .14s ease, border-color .14s ease, background .14s ease, box-shadow .14s ease;
+}
+
+.kit-grid .kit-card:hover {
+  transform: translateY(-2px);
+  border-color: #c9b9e8;
+  background: #fbf8ff;
+  color: #654bb2;
+  box-shadow: 0 6px 15px rgba(73, 48, 112, .09);
+}
+
+.kit-grid .kit-card[aria-current="page"] {
+  border-color: #9178dc;
+  background: #f4efff;
+  color: #5c43a7;
+  box-shadow: inset 0 0 0 1px rgba(145, 120, 220, .12);
+}
+
+.kit-card-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 14px;
+  background: #f5effc;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.kit-card-label {
+  max-width: 100%;
+  color: inherit;
+  font-size: .69rem;
+  font-weight: 850;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.tool-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.tool-view-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 62px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eee7f3;
+  background: #fff;
+}
+
+.tool-back-btn,
+.tool-help-btn {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #e7deef;
+  border-radius: 13px;
+  background: #faf7fd;
+  color: #66517e;
+  cursor: pointer;
+}
+
+.tool-back-btn:hover,
+.tool-help-btn:hover {
+  border-color: #c7b6e8;
+  background: #f3edff;
+  color: #6045aa;
+}
+
+.tool-view-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.tool-view-icon {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #f4eefb;
+  font-size: 1.45rem;
+}
+
+.tool-view-title h2 {
+  margin: 0;
+  color: #342542;
+  font-size: .98rem;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+
+.tool-help-btn {
+  border-color: #d8c9f0;
+  background: #f2edff;
+  color: #6349ad;
+}
+
+.tool-help-btn span {
+  font-size: 1.2rem;
+  font-weight: 950;
+  line-height: 1;
+}
+
+.tool-view .tab-content-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 15px 16px 20px;
+  overscroll-behavior: contain;
+}
+
+.tool-view .tab-pane.active {
+  animation: paneFadeIn .14s ease-out;
+}
+
+.tool-help-modal {
+  max-width: 420px;
+}
+
+.tool-help-content {
+  display: grid;
+  gap: 9px;
+}
+
+.tool-help-item {
+  padding: 10px 12px;
+  border: 1px solid #eee5f5;
+  border-radius: 13px;
+  background: #fcfaff;
+}
+
+.tool-help-item strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #6247a5;
+  font-size: .83rem;
+}
+
+.tool-help-item p {
+  margin: 0;
+  color: #655c70;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 980px) {
+  .tools-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .kit-home {
+    flex: initial;
+    padding-bottom: 12px;
+  }
+  .tool-view {
+    flex: initial;
+    overflow: visible;
+  }
+  .tool-view .tab-content-wrap {
+    flex: initial;
+    overflow: visible;
+    padding: 14px 13px 19px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kit-home {
+    padding: 8px 10px 12px;
+  }
+  .kit-home-title {
+    margin: 5px 3px 9px;
+    font-size: .84rem;
+  }
+  .tabs-grid.kit-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .kit-grid .kit-card {
+    min-height: 83px;
+    gap: 6px;
+    padding: 7px 2px;
+    border-radius: 14px;
+  }
+  .kit-card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    font-size: 1.55rem;
+  }
+  .kit-card-label {
+    font-size: .62rem;
+  }
+  .tool-view-header {
+    min-height: 56px;
+    padding: 8px 10px;
+    gap: 9px;
+  }
+  .tool-back-btn,
+  .tool-help-btn {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+  .tool-view-title { gap: 8px; }
+  .tool-view-icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 1.3rem;
+  }
+  .tool-view-title h2 { font-size: .91rem; }
+  .tool-view .tab-content-wrap { padding: 12px 11px 16px; }
+}
+
+@media (max-width: 360px) {
+  .tabs-grid.kit-grid { gap: 5px; }
+  .kit-grid .kit-card { min-height: 78px; }
+  .kit-card-label { font-size: .58rem; }
+}
