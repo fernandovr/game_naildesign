@@ -498,83 +498,127 @@
     </main>
   </div>
 
-  <!-- MODAL 1: ESTÚDIO CRIADOR DE ESTAMPAS (PATTERNS) -->
+  <!-- MODAL 1: ESTÚDIO CRIADOR DE ESTAMPAS -->
   <div class="modal-backdrop hidden" id="patternModal" role="dialog" aria-modal="true" aria-labelledby="patternModalTitle">
-    <div class="modal-card modal-lg">
-      <div class="modal-header">
-        <h2 id="patternModalTitle">🎨 Estúdio Criador de Estampas</h2>
+    <div class="modal-card modal-lg pattern-studio-modal">
+      <div class="modal-header pattern-studio-header">
+        <div>
+          <span class="pattern-modal-eyebrow">ESTÚDIO CRIATIVO</span>
+          <h2 id="patternModalTitle">🎨 Criar Estampa</h2>
+        </div>
         <button type="button" class="modal-close" data-close-modal="patternModal" aria-label="Fechar">✕</button>
       </div>
-      <div class="modal-body studio-layout">
-        <div class="studio-canvas-col">
-          <div class="canvas-checker-wrap">
-            <canvas id="patternCanvas" width="320" height="320"></canvas>
-          </div>
-          <p class="helper-text center">Desenhe! O padrão se repete magicamente nas bordas.</p>
-        </div>
 
-        <div class="studio-controls-col">
-          <div class="studio-preview-row">
+      <div class="modal-body pattern-studio-layout">
+        <section class="pattern-editor-column" aria-label="Área de desenho da estampa">
+          <div class="pattern-section-heading">
             <div>
-              <span class="mini-label">Repetição 2×2:</span>
-              <canvas id="patternTilePreview" width="110" height="110" class="preview-box"></canvas>
+              <span class="pattern-step">01 · DESENHO</span>
+              <h3>Monte seu padrão</h3>
             </div>
-            <div>
-              <span class="mini-label">Na Unha:</span>
-              <canvas id="patternNailPreview" width="90" height="110" class="preview-box"></canvas>
-            </div>
+            <span class="pattern-live-tag"><span></span> Repetição automática</span>
           </div>
 
-          <div class="sub-section">
-            <h4>Fundo da Estampa</h4>
-            <div class="row-gap-sm wrap">
-              <button type="button" id="patBgTransparent" class="mini-btn active">🏁 Transparente</button>
-              <input type="color" id="patBgColor" value="#ffffff" title="Cor de fundo da estampa">
-              <button type="button" id="patBgApply" class="mini-btn">Usar Cor no Fundo</button>
+          <div class="canvas-checker-wrap pattern-editor-frame">
+            <canvas id="patternCanvas" width="320" height="320" aria-label="Área para desenhar uma estampa repetível"></canvas>
+          </div>
+          <p class="pattern-hint">Desenhe até as bordas: o desenho continua do outro lado sem deixar emendas.</p>
+
+          <div class="pattern-editor-tools">
+            <div class="pattern-control-heading">
+              <span class="pattern-step">02 · FERRAMENTA</span>
+              <span class="pattern-current-tool" id="patCurrentToolLabel">Pincel</span>
+            </div>
+            <div class="pattern-tool-grid" id="patToolGrid" role="group" aria-label="Ferramentas de desenho">
+              <button type="button" class="pattern-tool-btn active" data-ptool="brush" aria-pressed="true" title="Pincel"><span>🖌️</span><small>Pincel</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="dots" aria-pressed="false" title="Bolinhas"><span>⚪</span><small>Bolinhas</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="cow" aria-pressed="false" title="Manchas"><span>🐄</span><small>Manchas</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="heart" aria-pressed="false" title="Corações"><span>💗</span><small>Corações</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="star" aria-pressed="false" title="Estrelas"><span>⭐</span><small>Estrelas</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="diamond" aria-pressed="false" title="Losangos"><span>🔶</span><small>Losangos</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="flower" aria-pressed="false" title="Flores"><span>🌸</span><small>Flores</small></button>
+              <button type="button" class="pattern-tool-btn pattern-eraser-btn" data-ptool="eraser" aria-pressed="false" title="Borracha"><span>🧽</span><small>Borracha</small></button>
+            </div>
+
+            <div class="pattern-drawing-options">
+              <label class="pattern-color-control">
+                <span>Cor do desenho</span>
+                <input type="color" id="patDrawColor" value="#4a2511" aria-label="Cor do desenho">
+              </label>
+              <label class="pattern-size-control">
+                <span>Tamanho do traço <strong id="patSizeLabel">16</strong></span>
+                <input type="range" id="patDrawSize" min="4" max="48" value="16">
+              </label>
+            </div>
+
+            <div class="pattern-quick-row">
+              <span>Começar com:</span>
+              <button type="button" id="patQuickStripes" class="pattern-quick-btn">▤ Listras</button>
+              <button type="button" id="patQuickGrid" class="pattern-quick-btn">▦ Xadrez</button>
+              <button type="button" id="patQuickCow" class="pattern-quick-btn">🐄 Vaquinha</button>
+              <button type="button" id="patClearCanvas" class="pattern-clear-btn" title="Limpar desenho">Limpar</button>
             </div>
           </div>
+        </section>
 
-          <div class="sub-section">
-            <h4>Ferramenta de Desenho</h4>
-            <div class="pill-grid" id="patToolGrid">
-              <button type="button" class="opt-pill active" data-ptool="brush">🖌️ Pincel</button>
-              <button type="button" class="opt-pill" data-ptool="dots">⚪ Bolinhas</button>
-              <button type="button" class="opt-pill" data-ptool="cow">🐄 Mancha Vaquinha</button>
-              <button type="button" class="opt-pill" data-ptool="heart">💖 Coração</button>
-              <button type="button" class="opt-pill" data-ptool="star">⭐ Estrela</button>
-              <button type="button" class="opt-pill" data-ptool="diamond">🔶 Losango</button>
-              <button type="button" class="opt-pill" data-ptool="flower">🌸 Florzinha</button>
-              <button type="button" class="opt-pill" data-ptool="eraser">🧽 Borracha</button>
+        <aside class="pattern-settings-column" aria-label="Pré-visualização e opções da estampa">
+          <section class="pattern-preview-panel">
+            <div class="pattern-section-heading">
+              <div>
+                <span class="pattern-step">03 · RESULTADO</span>
+                <h3>Veja como vai ficar</h3>
+              </div>
+              <span class="pattern-preview-live">AO VIVO</span>
             </div>
-          </div>
 
-          <div class="sub-section">
-            <div class="row-between">
-              <span>Cor do traço/carimbo:</span>
-              <input type="color" id="patDrawColor" value="#4a2511">
+            <div class="pattern-preview-grid">
+              <div class="pattern-preview-card">
+                <canvas id="patternTilePreview" width="128" height="128" aria-label="Prévia da repetição da estampa"></canvas>
+                <strong>Repetição</strong>
+                <small>Como o bloco se encaixa</small>
+              </div>
+              <div class="pattern-preview-card pattern-nail-preview-card">
+                <canvas id="patternNailPreview" width="112" height="150" aria-label="Prévia da estampa aplicada em uma unha"></canvas>
+                <strong>Na unha</strong>
+                <small>Mesmo tamanho da aplicação</small>
+              </div>
             </div>
-            <label class="slider-field">
-              <span>Tamanho: <strong id="patSizeLabel">22</strong>px</span>
-              <input type="range" id="patDrawSize" min="6" max="64" value="22">
+
+            <label class="pattern-nail-scale">
+              <span><strong>Tamanho na unha</strong><b id="patNailScaleLabel">45%</b></span>
+              <input type="range" id="patNailScale" min="0.2" max="1.25" step="0.05" value="0.45">
             </label>
-          </div>
+            <p class="pattern-preview-note">A prévia da unha usa o mesmo bloco, escala e repetição que serão salvos.</p>
+          </section>
 
-          <div class="row-gap-sm wrap">
-            <button type="button" id="patQuickStripes" class="mini-btn">🦓 Listras</button>
-            <button type="button" id="patQuickGrid" class="mini-btn">🏁 Xadrez</button>
-            <button type="button" id="patQuickCow" class="mini-btn">🐄 Gerar Vaquinha</button>
-            <button type="button" id="patClearCanvas" class="mini-btn danger-soft">🗑️ Limpar</button>
-          </div>
+          <section class="pattern-option-card">
+            <div class="pattern-section-heading compact">
+              <div>
+                <span class="pattern-step">04 · FUNDO</span>
+                <h3>Fundo do padrão</h3>
+              </div>
+            </div>
+            <div class="pattern-background-options">
+              <button type="button" id="patBgTransparent" class="pattern-bg-choice active" aria-pressed="true">
+                <span class="pattern-transparent-icon"></span>
+                <span>Transparente</span>
+              </button>
+              <label class="pattern-bg-color">
+                <span class="pattern-bg-color-chip"><input type="color" id="patBgColor" value="#ffffff" aria-label="Escolher cor de fundo"></span>
+                <span>Cor sólida</span>
+              </label>
+            </div>
+          </section>
 
-          <div class="sub-section">
-            <label class="text-field">
-              <span>Nome da Estampa:</span>
-              <input type="text" id="patNameInput" maxlength="24" value="Minha Estampa Mágica" placeholder="Ex: Vaquinha Rosa">
+          <section class="pattern-option-card pattern-save-card">
+            <span class="pattern-step">05 · FINALIZAR</span>
+            <label class="pattern-name-field">
+              <span>Nome da estampa</span>
+              <input type="text" id="patNameInput" maxlength="24" value="Minha Estampa" placeholder="Ex.: Flores e corações">
             </label>
-          </div>
-
-          <button type="button" id="patSaveBtn" class="cta-full">✅ Salvar Estampa e Usar na Unha</button>
-        </div>
+            <button type="button" id="patSaveBtn" class="cta-full pattern-save-btn">💖 Salvar e aplicar na unha</button>
+          </section>
+        </aside>
       </div>
     </div>
   </div>
