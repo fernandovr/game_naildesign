@@ -97,3 +97,13 @@
 - [x] Remover o limite artificial de cinco cores, com suporte a 20 ou mais pontos.
 - [x] Normalizar posições duplicadas para evitar mapeamentos coincidentes e atualizar o mesmo mapa nas cinco unhas.
 - [x] Manter as quatro direções da unha independentes da faixa horizontal.
+
+
+### Etapa 15 — Editor de Degradê Personalizado e Pontos Reordenáveis
+- [x] Remover a visualização duplicada da faixa e manter um único mapa como editor principal.
+- [x] Permitir adicionar pontos clicando diretamente na posição desejada do mapa, com cor interpolada.
+- [x] Permitir arrastar os pontos através de outros e mudar sua ordem sem perder a identidade de cada cor.
+- [x] Adicionar painel de edição do ponto selecionado com cor, posição numérica e remoção.
+- [x] Remover o limite fixo de cinco cores, suportando 20 ou mais pontos.
+- [x] Evitar posições duplicadas e preservar todos os pontos no renderizador Canvas.
+- [x] Garantir que o mesmo mapa seja aplicado nas cinco unhas quando essa opção estiver ativa.
