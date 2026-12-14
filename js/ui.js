@@ -49,10 +49,10 @@
       ['Aplicar em todas', 'Use a opção no topo para pintar as cinco unhas de uma vez.']
     ],
     gradient: [
-      ['Cores', 'Misture de duas a cinco cores.'],
-      ['Posição', 'Mude onde cada cor aparece no degradê.'],
-      ['Direção', 'Escolha como as cores se misturam.'],
-      ['Combinações', 'Toque em uma combinação pronta para experimentar.']
+      ['Adicionar cores', 'Comece com duas cores e adicione até cinco. Cada nova cor entra no maior espaço livre da mistura.'],
+      ['Dividir o degradê', 'Arraste o controle de cada cor. A porcentagem mostra exatamente onde ela aparece.'],
+      ['Prévia na unha', 'Veja o resultado em tempo real antes de continuar.'],
+      ['Direção', 'Escolha vertical, horizontal, diagonal ou radial.']
     ],
     french: [
       ['Estilo da ponta', 'Escolha o desenho da francesinha.'],
@@ -531,7 +531,6 @@
       position.addEventListener('input', function () {
         stop.pos = Number(position.value) / 100;
         positionLabel.textContent = position.value + '%';
-        renderGradientPreviews(grad);
         applyCurrentGradient(false);
       });
 
