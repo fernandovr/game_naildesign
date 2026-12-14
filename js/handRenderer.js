@@ -5,7 +5,7 @@
   var NAIL_BASE_Y = NG.Shapes.NAIL_CANVAS.baseY;
 
   // Armazena os transforms atuais de cada unha para hit-test e conversão de coordenadas
-  var lastTransforms = [null, null, null, null, null];
+  var lastTransforms = [[null, null, null, null, null], [null, null, null, null, null]];
   var miniFingerHits = [];
 
   function drawBackdrop(ctx, w, h, timeSec) {
@@ -87,8 +87,10 @@
   /**
    * Desenha a prega anatômica da cutícula e encaixa a unha dentro da falange distal (~75% da largura do dedo)
    */
-  function drawNailAtTransform(ctx, fingerIdx, cx, cy, angleDeg, scaleX, scaleY, timeSec, highlightActive, hoveredFinger, skin) {
-    var nailCanvas = NG.NailRenderer.getNailCanvas(fingerIdx);
+  function drawNailAtTransform(ctx, fingerIdx, cx, cy, angleDeg, scaleX, scaleY, timeSec, highlightActive, hoveredFinger, skin, handIdx) {
+    var nail = NG.State.getNail(fingerIdx, handIdx);
+    var nailCanvas = NG.NailRenderer.getNailCanvas(fingerIdx, handIdx);
+    var isHovered = !!(hoveredFinger && hoveredFinger.handIdx === handIdx && hoveredFinger.fingerIdx === fingerIdx);
     var rad = (angleDeg * Math.PI) / 180;
 
     ctx.save();
@@ -100,7 +102,7 @@
     // Prega anatômica suave da pele ao redor da cutícula (dá sensação de unha encaixada no dedo)
     if (skin) {
       ctx.save();
-      var m = NG.Shapes.getNailMetrics(NG.State.data.nails[fingerIdx].shape, NG.State.data.nails[fingerIdx].length);
+      var m = NG.Shapes.getNailMetrics(nail.shape, nail.length);
       ctx.beginPath();
       ctx.moveTo(m.cx - m.hw - 5, m.baseY - 22);
       ctx.bezierCurveTo(m.cx - m.hw * 0.65, m.baseY + m.cutDepth * 0.92, m.cx + m.hw * 0.65, m.baseY + m.cutDepth * 0.92, m.cx + m.hw + 5, m.baseY - 22);
@@ -113,21 +115,20 @@
     }
 
     // Aura de seleção/hover perfeitamente alinhada ao path da unha
-    if (highlightActive || hoveredFinger === fingerIdx) {
-      var nail = NG.State.data.nails[fingerIdx];
+    if (highlightActive || isHovered) {
       ctx.save();
       NG.Shapes.traceNailPath(ctx, nail.shape, nail.length, -7);
-      ctx.strokeStyle = hoveredFinger === fingerIdx ? 'rgba(255, 92, 168, 0.92)' : 'rgba(168, 85, 247, 0.80)';
+      ctx.strokeStyle = isHovered ? 'rgba(255, 92, 168, 0.92)' : 'rgba(168, 85, 247, 0.80)';
       ctx.lineWidth = 7.5;
       ctx.stroke();
       ctx.restore();
     }
 
     ctx.drawImage(nailCanvas, 0, 0);
-    NG.NailRenderer.drawAnimatedTwinkles(ctx, fingerIdx, timeSec);
+    NG.NailRenderer.drawAnimatedTwinkles(ctx, fingerIdx, timeSec, handIdx);
     ctx.restore();
 
-    lastTransforms[fingerIdx] = {
+    lastTransforms[handIdx][fingerIdx] = {
       cx: cx,
       cy: cy,
       angleRad: rad,
@@ -142,7 +143,7 @@
    * - Cutícula recuada 126 unidades locais a partir da extremidade da polpa, de modo que
    *   a unha Curta termina rente ao dedo e Média/Longa projetam apenas a borda livre!
    */
-  function placeFingerNail(ctx, fingerIdx, padX, padY, rTip, angleDeg, timeSec, highlightActive, hoveredFinger, skin) {
+  function placeFingerNail(ctx, fingerIdx, padX, padY, rTip, angleDeg, timeSec, highlightActive, hoveredFinger, skin, handIdx) {
     var rad = (angleDeg * Math.PI) / 180;
     // Vetor unitário apontando da cutícula em direção à ponta livre da unha (-Y rotacionado por rad)
     var ux = Math.sin(rad);
@@ -157,7 +158,7 @@
     var nailBaseX = tipX - ux * (126 * scaleY);
     var nailBaseY = tipY - uy * (126 * scaleY);
 
-    drawNailAtTransform(ctx, fingerIdx, nailBaseX, nailBaseY, angleDeg, scaleX, scaleY, timeSec, highlightActive, hoveredFinger, skin);
+    drawNailAtTransform(ctx, fingerIdx, nailBaseX, nailBaseY, angleDeg, scaleX, scaleY, timeSec, highlightActive, hoveredFinger, skin, handIdx);
   }
 
   /**
@@ -215,11 +216,12 @@
   /**
    * VISÃO 1: MÃO ABERTA REALISTA (Silhueta Contínua Única, Dorso da Mão Esquerda)
    */
-  function renderOpenHand(ctx, w, h, timeSec, hoveredFinger) {
+  function renderOpenHand(ctx, w, h, timeSec, hoveredFinger, handIdx) {
     var skin = NG.State.getSkinTone();
-    var unit = Math.min(w / 590, h / 650);
-    var ox = w * 0.52;
-    var oy = h * 0.66;
+    var unit = Math.min(w / 760, h / 650, 0.92);
+    var mirrored = handIdx === 1;
+    var ox = w * (mirrored ? 0.735 : 0.265);
+    var oy = h * 0.62;
 
     // Geometria anatômica proporcionada dos 4 dedos dorsais (afunilamento suave, leque natural)
     var g1 = getFingerGeom(-82,  -216, 152, -5.5, 16.5, 19.2, 21.5); // Indicador
@@ -292,7 +294,7 @@
 
     ctx.save();
     ctx.translate(ox, oy);
-    ctx.scale(unit, unit);
+    ctx.scale(mirrored ? -unit : unit, unit);
 
     // 1. Sombra suave projetada da mão inteira sobre o cenário
     ctx.save();
@@ -417,22 +419,23 @@
       placeFingerNail(
         ctx,
         nt.idx,
-        ox + nt.px * unit,
+        ox + (mirrored ? -1 : 1) * nt.px * unit,
         oy + nt.py * unit,
         nt.r * unit,
-        nt.ang,
+        mirrored ? -nt.ang : nt.ang,
         timeSec,
-        nt.idx === NG.State.data.selectedFinger,
+        handIdx === NG.State.data.activeHand && nt.idx === NG.State.data.selectedFinger,
         hoveredFinger,
-        skin
+        skin,
+        handIdx
       );
     });
 
     // Etiqueta flutuante do dedo ativo sempre livre acima da ponta real da unha
     var sel = NG.State.data.selectedFinger;
-    var trSel = lastTransforms[sel];
-    if (trSel) {
-      var selNail = NG.State.data.nails[sel];
+    var trSel = lastTransforms[handIdx][sel];
+    if (handIdx === NG.State.data.activeHand && trSel) {
+      var selNail = NG.State.getNail(sel, handIdx);
       var mSel = NG.Shapes.getNailMetrics(selNail.shape, selNail.length);
       var tipPos = nailToScreen(NAIL_CX, mSel.topY - 40, trSel);
       drawFloatingFingerLabel(ctx, tipPos.x, tipPos.y, NG.State.FINGER_NAMES[sel]);
@@ -463,6 +466,7 @@
    */
   function renderZoomFinger(ctx, w, h, timeSec) {
     var fingerIdx = NG.State.data.selectedFinger;
+    var handIdx = NG.State.data.activeHand;
     var skin = NG.State.getSkinTone();
     var unit = Math.min(w / 460, h / 520);
     var widthFactor = [1.20, 0.96, 1.0, 0.93, 0.82][fingerIdx] || 1.0;
@@ -535,19 +539,19 @@
     ctx.stroke();
 
     // Unha ampliada encaixada no leito ungueal
-    for (var k = 0; k < 5; k++) lastTransforms[k] = null;
-    placeFingerNail(ctx, fingerIdx, cx, padY, rTip, 0, timeSec, false, -1, skin);
+    for (var k = 0; k < 5; k++) lastTransforms[handIdx][k] = null;
+    placeFingerNail(ctx, fingerIdx, cx, padY, rTip, 0, timeSec, false, null, skin, handIdx);
 
     // Caixa de seleção visual caso haja um adesivo selecionado
     var selId = NG.State.data.selectedPlacedStickerId;
-    var nail = NG.State.data.nails[fingerIdx];
+    var nail = NG.State.getNail(fingerIdx, handIdx);
     if (selId) {
       var placed = null;
       for (var s = 0; s < nail.stickers.length; s++) {
         if (nail.stickers[s].id === selId) { placed = nail.stickers[s]; break; }
       }
       if (placed) {
-        var tr = lastTransforms[fingerIdx];
+        var tr = lastTransforms[handIdx][fingerIdx];
         var screenPos = nailToScreen(placed.x, placed.y, tr);
         var rad = 60 * (placed.scale || 0.55) * tr.scaleY;
         ctx.save();
@@ -621,429 +625,6 @@
   }
 
   /**
-   * Calcula os pontos anatômicos de um dedo fletido na Mão Fechada
-   */
-  function getCurledFingerGeom(cfg) {
-    var rad = (cfg.ang * Math.PI) / 180;
-    var ux = Math.sin(rad), uy = -Math.cos(rad);
-    var rx = Math.cos(rad), ry = Math.sin(rad);
-
-    // Lado 'top' fica para cima-esquerda (lado do Indicador); lado 'bot' para baixo-direita (lado do Mindinho)
-    var kTop = { x: cfg.knX - rx * cfg.rK, y: cfg.knY - ry * cfg.rK };
-    var kBot = { x: cfg.knX + rx * cfg.rK, y: cfg.knY + ry * cfg.rK };
-    var kBack = { x: cfg.knX - ux * cfg.rK * 0.94, y: cfg.knY - uy * cfg.rK * 0.94 };
-
-    var pTop = { x: cfg.padX - rx * cfg.rTip, y: cfg.padY - ry * cfg.rTip };
-    var pBot = { x: cfg.padX + rx * cfg.rTip, y: cfg.padY + ry * cfg.rTip };
-    var pApex = { x: cfg.padX + ux * cfg.rTip, y: cfg.padY + uy * cfg.rTip };
-
-    return {
-      cfg: cfg,
-      rad: rad,
-      ux: ux, uy: uy,
-      rx: rx, ry: ry,
-      kTop: kTop, kBot: kBot, kBack: kBack,
-      pTop: pTop, pBot: pBot, pApex: pApex
-    };
-  }
-
-  /**
-   * Desenha um dedo fletido integrado à silhueta da mão (sem contorno fechado atrás do nó,
-   * eliminando o efeito de "feijão flutuando" — apenas contorno frontal/ponta/contato + dobra interna PIP)
-   */
-  function drawIntegratedCurledFinger(ctx, g, skin, isTopmost, isBottommost) {
-    var cfg = g.cfg;
-    var ux = g.ux, uy = g.uy, rx = g.rx, ry = g.ry;
-
-    function traceFullFill() {
-      ctx.beginPath();
-      ctx.moveTo(g.kTop.x, g.kTop.y);
-      ctx.quadraticCurveTo((g.kTop.x + g.pTop.x) * 0.5 - rx * 1.5, (g.kTop.y + g.pTop.y) * 0.5 - ry * 1.5, g.pTop.x, g.pTop.y);
-      ctx.bezierCurveTo(
-        g.pTop.x + ux * cfg.rTip * 0.65, g.pTop.y + uy * cfg.rTip * 0.65,
-        g.pApex.x - rx * cfg.rTip * 0.58, g.pApex.y - ry * cfg.rTip * 0.58,
-        g.pApex.x, g.pApex.y
-      );
-      ctx.bezierCurveTo(
-        g.pApex.x + rx * cfg.rTip * 0.58, g.pApex.y + ry * cfg.rTip * 0.58,
-        g.pBot.x + ux * cfg.rTip * 0.65, g.pBot.y + uy * cfg.rTip * 0.65,
-        g.pBot.x, g.pBot.y
-      );
-      ctx.quadraticCurveTo((g.pBot.x + g.kBot.x) * 0.5 + rx * 1.5, (g.pBot.y + g.kBot.y) * 0.5 + ry * 1.5, g.kBot.x, g.kBot.y);
-      ctx.bezierCurveTo(
-        g.kBot.x - ux * cfg.rK * 0.72, g.kBot.y - uy * cfg.rK * 0.72,
-        g.kBack.x + rx * cfg.rK * 0.56, g.kBack.y + ry * cfg.rK * 0.56,
-        g.kBack.x, g.kBack.y
-      );
-      ctx.bezierCurveTo(
-        g.kBack.x - rx * cfg.rK * 0.56, g.kBack.y - ry * cfg.rK * 0.56,
-        g.kTop.x - ux * cfg.rK * 0.72, g.kTop.y - uy * cfg.rK * 0.72,
-        g.kTop.x, g.kTop.y
-      );
-      ctx.closePath();
-    }
-
-    // Sombra projetada sobre o dedo vizinho / cova da palma
-    ctx.save();
-    ctx.translate(-4, 7);
-    traceFullFill();
-    ctx.fillStyle = skin.deepShadow;
-    ctx.globalAlpha = 0.25;
-    ctx.fill();
-    ctx.restore();
-
-    // Preenchimento interno suave do dedo
-    traceFullFill();
-    var fg = ctx.createLinearGradient(g.kTop.x, g.kTop.y, g.pBot.x, g.pBot.y);
-    fg.addColorStop(0, skin.highlight);
-    fg.addColorStop(0.55, skin.base);
-    fg.addColorStop(1, skin.shadow);
-    ctx.fillStyle = fg;
-    ctx.fill();
-
-    // Cel-shading interno (sombra inferior do cilindro do dedo + blush na polpa)
-    ctx.save();
-    traceFullFill();
-    ctx.clip();
-    ctx.fillStyle = skin.shadow;
-    ctx.globalAlpha = 0.56;
-    ctx.beginPath();
-    ctx.moveTo(g.pBot.x - rx * 3, g.pBot.y - ry * 3);
-    ctx.lineTo(g.kBot.x - rx * 3, g.kBot.y - ry * 3);
-    ctx.lineTo(g.kBot.x + rx * 14, g.kBot.y + ry * 14);
-    ctx.lineTo(g.pBot.x + rx * 14, g.pBot.y + ry * 14);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = skin.blush;
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath();
-    ctx.arc(cfg.padX, cfg.padY, cfg.rTip * 1.12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Dobrinha dupla curvilínea na articulação PIP (como em female-hand...jpg)
-    var foldX = cfg.knX + ux * (cfg.rK * 0.30);
-    var foldY = cfg.knY + uy * (cfg.rK * 0.30);
-    drawDoubleFold(ctx, foldX, foldY, g.rad, cfg.rK * 0.42, skin, 0.52);
-
-    // Traço aberto do dedo: contorna a falange superior (se não encoberta), a ponta e a borda inferior,
-    // deixando a parte de trás da articulação fundida à massa da mão!
-    ctx.save();
-    ctx.strokeStyle = skin.line;
-    ctx.lineWidth = 3.0;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    ctx.beginPath();
-    if (isTopmost) {
-      // Indicador: vem da rampa dorsal e contorna todo o arco superior até a ponta e borda inferior
-      ctx.moveTo(g.kBack.x - rx * cfg.rK * 0.45, g.kBack.y - ry * cfg.rK * 0.45);
-      ctx.bezierCurveTo(
-        g.kTop.x - ux * cfg.rK * 0.65, g.kTop.y - uy * cfg.rK * 0.65,
-        g.kTop.x, g.kTop.y,
-        g.kTop.x, g.kTop.y
-      );
-      ctx.quadraticCurveTo((g.kTop.x + g.pTop.x) * 0.5 - rx * 1.5, (g.kTop.y + g.pTop.y) * 0.5 - ry * 1.5, g.pTop.x, g.pTop.y);
-    } else {
-      ctx.moveTo(g.kTop.x + ux * 6, g.kTop.y + uy * 6);
-      ctx.quadraticCurveTo((g.kTop.x + g.pTop.x) * 0.5 - rx * 1.5, (g.kTop.y + g.pTop.y) * 0.5 - ry * 1.5, g.pTop.x, g.pTop.y);
-    }
-    ctx.bezierCurveTo(
-      g.pTop.x + ux * cfg.rTip * 0.65, g.pTop.y + uy * cfg.rTip * 0.65,
-      g.pApex.x - rx * cfg.rTip * 0.58, g.pApex.y - ry * cfg.rTip * 0.58,
-      g.pApex.x, g.pApex.y
-    );
-    ctx.bezierCurveTo(
-      g.pApex.x + rx * cfg.rTip * 0.58, g.pApex.y + ry * cfg.rTip * 0.58,
-      g.pBot.x + ux * cfg.rTip * 0.65, g.pBot.y + uy * cfg.rTip * 0.65,
-      g.pBot.x, g.pBot.y
-    );
-    ctx.quadraticCurveTo((g.pBot.x + g.kBot.x) * 0.5 + rx * 1.5, (g.pBot.y + g.kBot.y) * 0.5 + ry * 1.5, g.kBot.x, g.kBot.y);
-
-    // Arco externo traseiro da articulação dobrada (forma a borda direita da mão, terminando suavemente!)
-    if (!isBottommost) {
-      ctx.bezierCurveTo(
-        g.kBot.x - ux * cfg.rK * 0.70, g.kBot.y - uy * cfg.rK * 0.70,
-        g.kBack.x + rx * cfg.rK * 0.45, g.kBack.y + ry * cfg.rK * 0.45,
-        g.kBack.x, g.kBack.y
-      );
-    }
-    ctx.stroke();
-
-    // Linha curta de dobra interna da pele na base do dedo indicador (dobra da falange)
-    if (isTopmost) {
-      ctx.globalAlpha = 0.55;
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(g.kTop.x - ux * 16, g.kTop.y - uy * 16);
-      ctx.quadraticCurveTo(g.kTop.x - ux * 4 + rx * 10, g.kTop.y - uy * 4 + ry * 10, g.kTop.x + ux * 10 + rx * 16, g.kTop.y + uy * 10 + ry * 16);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  /**
-   * VISÃO 3: MÃO FECHADA REALISTA (Fiel a female-hand...jpg + pose das 5 unhas de image.webp)
-   * - Silhueta única contínua: pulso inclinado -> eminência tenar -> ponte côncava purlicue ->
-   *   dorso do indicador -> arcos dos 4 dedos dobrados -> borda hipotenar -> pulso;
-   * - ZERO domo/"bola" no canto superior-esquerdo e ZERO cápsulas flutuando.
-   */
-  function renderClosedHand(ctx, w, h, timeSec, hoveredFinger) {
-    var skin = NG.State.getSkinTone();
-    var unit = Math.min(w / 540, h / 560);
-    var ox = w * 0.50;
-    var oy = h * 0.54;
-
-    var fingerDefs = [
-      { idx: 1, knX: 64,  knY: -110, padX: -8,  padY: -58, rK: 27.5, rTip: 22.0, ang: -126 }, // Indicador
-      { idx: 2, knX: 94,  knY: -66,  padX: 12,  padY: -14, rK: 29.0, rTip: 23.2, ang: -124 }, // Médio
-      { idx: 3, knX: 112, knY: -18,  padX: 32,  padY: 26,  rK: 27.0, rTip: 21.8, ang: -121 }, // Anelar
-      { idx: 4, knX: 118, knY: 26,   padX: 48,  padY: 62,  rK: 23.5, rTip: 18.8, ang: -117 }  // Mindinho
-    ];
-    var geoms = fingerDefs.map(getCurledFingerGeom);
-    var g1 = geoms[0], g2 = geoms[1], g3 = geoms[2], g4 = geoms[3];
-
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.scale(unit, unit);
-
-    // 1. Silhueta única unificada da mão fechada (sem bola vazia atrás dos dedos!)
-    function traceUnifiedHandSilhouette() {
-      ctx.beginPath();
-      // Punho: entra na palma com uma transição gradual, sem formar um bloco retangular.
-      ctx.moveTo(-96, 276);
-      ctx.bezierCurveTo(-91, 238, -87, 204, -94, 176);
-      // Monte tenar: curva larga e contínua que dá volume à base do polegar.
-      ctx.bezierCurveTo(-119, 157, -143, 130, -157, 98);
-      ctx.bezierCurveTo(-171, 66, -170, 34, -154, 8);
-      // Encaixe entre o polegar e a palma, com uma concavidade mais rasa e natural.
-      ctx.bezierCurveTo(-140, -12, -116, -25, -91, -39);
-      // Dorso da mão: uma rampa suave até a base do indicador.
-      ctx.bezierCurveTo(-68, -55, -47, -76, -23, -94);
-      ctx.bezierCurveTo(5, -113, 31, -126, 53, -130);
-      ctx.quadraticCurveTo(69, -135, g1.kBack.x, g1.kBack.y);
-      // A borda superior acompanha os quatro nós sem alterar a geometria dos dedos.
-      ctx.bezierCurveTo(g1.kBack.x + 24, g1.kBack.y + 8, g2.kBack.x + 12, g2.kBack.y - 16, g2.kBack.x, g2.kBack.y);
-      ctx.bezierCurveTo(g2.kBack.x + 22, g2.kBack.y + 10, g3.kBack.x + 12, g3.kBack.y - 16, g3.kBack.x, g3.kBack.y);
-      ctx.bezierCurveTo(g3.kBack.x + 20, g3.kBack.y + 12, g4.kBack.x + 10, g4.kBack.y - 14, g4.kBack.x, g4.kBack.y);
-      // Lado do mindinho e descida gradual até o punho.
-      ctx.bezierCurveTo(g4.kBack.x + 19, g4.kBack.y + 25, 143, 78, 126, 116);
-      ctx.bezierCurveTo(111, 148, 87, 171, 68, 193);
-      ctx.bezierCurveTo(50, 214, 37, 240, 25, 276);
-      ctx.closePath();
-    }
-
-    // Sombra suave projetada da mão sobre o cenário
-    ctx.save();
-    ctx.translate(6, 10);
-    traceUnifiedHandSilhouette();
-    ctx.fillStyle = 'rgba(84, 34, 62, 0.14)';
-    ctx.fill();
-    ctx.restore();
-
-    // Preenchimento base da mão unificada
-    traceUnifiedHandSilhouette();
-    var handGrad = ctx.createLinearGradient(-150, -112, 126, 252);
-    handGrad.addColorStop(0, skin.highlight);
-    handGrad.addColorStop(0.42, skin.base);
-    handGrad.addColorStop(0.82, skin.base);
-    handGrad.addColorStop(1, skin.shadow);
-    ctx.fillStyle = handGrad;
-    ctx.fill();
-
-    // Volume da palma: luz ampla e sombras leves, sem a cavidade escura que pesava
-    // visualmente sobre o centro da mão.
-    ctx.save();
-    traceUnifiedHandSilhouette();
-    ctx.clip();
-
-    // Sombra muito suave sob os dedos dobrados: ajuda a separar os planos da mão.
-    ctx.fillStyle = skin.deepShadow;
-    ctx.globalAlpha = 0.13;
-    ctx.beginPath();
-    ctx.ellipse(5, 2, 105, 47, -0.12, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Sombra lateral na borda do mindinho, mantendo o volume sem criar uma faixa dura.
-    ctx.fillStyle = skin.shadow;
-    ctx.globalAlpha = 0.16;
-    ctx.beginPath();
-    ctx.ellipse(99, 115, 27, 86, 0.38, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Luz macia no centro da palma.
-    ctx.fillStyle = skin.highlight;
-    ctx.globalAlpha = 0.30;
-    ctx.beginPath();
-    ctx.ellipse(-35, 69, 66, 92, -0.18, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Volume acolchoado da eminência tenar (base do polegar).
-    ctx.fillStyle = skin.highlight;
-    ctx.globalAlpha = 0.24;
-    ctx.beginPath();
-    ctx.ellipse(-112, 83, 31, 58, -0.28, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Transição sutil junto ao punho.
-    var wristShade = ctx.createLinearGradient(0, 178, 0, 276);
-    wristShade.addColorStop(0, 'rgba(0,0,0,0)');
-    wristShade.addColorStop(1, skin.shadow);
-    ctx.fillStyle = wristShade;
-    ctx.globalAlpha = 0.12;
-    ctx.fillRect(-108, 172, 150, 112);
-    ctx.restore();
-
-    // Pregas palmares delicadas: poucas linhas, finas e discretas.
-    ctx.save();
-    ctx.strokeStyle = skin.line;
-    ctx.globalAlpha = 0.25;
-    ctx.lineWidth = 1.55;
-    ctx.lineCap = 'round';
-
-    // Linha tenar acompanha a curva natural da base do polegar.
-    ctx.beginPath();
-    ctx.moveTo(-105, 14);
-    ctx.bezierCurveTo(-80, 39, -70, 77, -75, 118);
-    ctx.stroke();
-
-    // Prega transversal curta, abaixo dos dedos dobrados.
-    ctx.beginPath();
-    ctx.moveTo(-48, 112);
-    ctx.bezierCurveTo(-16, 99, 26, 99, 58, 115);
-    ctx.stroke();
-
-    // Duas dobras discretas no início do punho.
-    ctx.globalAlpha = 0.18;
-    ctx.beginPath();
-    ctx.moveTo(-77, 201);
-    ctx.quadraticCurveTo(-28, 214, 18, 199);
-    ctx.moveTo(-73, 211);
-    ctx.quadraticCurveTo(-27, 222, 14, 210);
-    ctx.stroke();
-    ctx.restore();
-
-    // Contorno externo limpo e uniforme da mão.
-    traceUnifiedHandSilhouette();
-    ctx.strokeStyle = skin.line;
-    ctx.lineWidth = 3.0;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-
-    // 2. Os 4 dedos dobrados de baixo para cima (Mindinho -> Anelar -> Médio -> Indicador)
-    // integrados sem vãos e sem cortes retos!
-    for (var di = geoms.length - 1; di >= 0; di--) {
-      drawIntegratedCurledFinger(ctx, geoms[di], skin, di === 0, di === geoms.length - 1);
-    }
-
-    // 3. Dedão (Polegar=0) nascendo organicamente da eminência tenar esquerda e apontando para a direita
-    var thumbCfg = { idx: 0, padX: -108, padY: 20, rTip: 24.8, ang: 94 };
-    var tRad = (thumbCfg.ang * Math.PI) / 180;
-    var tUx = Math.sin(tRad), tUy = -Math.cos(tRad);
-    var tRx = Math.cos(tRad), tRy = Math.sin(tRad);
-    var tPTop = { x: thumbCfg.padX - tRx * thumbCfg.rTip, y: thumbCfg.padY - tRy * thumbCfg.rTip };
-    var tPBot = { x: thumbCfg.padX + tRx * thumbCfg.rTip, y: thumbCfg.padY + tRy * thumbCfg.rTip };
-    var tPApex = { x: thumbCfg.padX + tUx * thumbCfg.rTip, y: thumbCfg.padY + tUy * thumbCfg.rTip };
-
-    function traceAttachedThumbFill() {
-      ctx.beginPath();
-      ctx.moveTo(-174, -2);
-      ctx.bezierCurveTo(-152, -14, -128, -8, tPTop.x, tPTop.y);
-      ctx.bezierCurveTo(
-        tPTop.x + tUx * thumbCfg.rTip * 0.65, tPTop.y + tUy * thumbCfg.rTip * 0.65,
-        tPApex.x - tRx * thumbCfg.rTip * 0.58, tPApex.y - tRy * thumbCfg.rTip * 0.58,
-        tPApex.x, tPApex.y
-      );
-      ctx.bezierCurveTo(
-        tPApex.x + tRx * thumbCfg.rTip * 0.58, tPApex.y + tRy * thumbCfg.rTip * 0.58,
-        tPBot.x + tUx * thumbCfg.rTip * 0.65, tPBot.y + tUy * thumbCfg.rTip * 0.65,
-        tPBot.x, tPBot.y
-      );
-      ctx.bezierCurveTo(-128, 52, -152, 54, -168, 46);
-      ctx.bezierCurveTo(-180, 32, -182, 12, -174, -2);
-      ctx.closePath();
-    }
-
-    // Sombra projetada do dedão sobre a cova da palma
-    ctx.save();
-    ctx.translate(3, 10);
-    traceAttachedThumbFill();
-    ctx.fillStyle = skin.deepShadow;
-    ctx.globalAlpha = 0.17;
-    ctx.fill();
-    ctx.restore();
-
-    traceAttachedThumbFill();
-    var thGrad = ctx.createLinearGradient(-172, -10, -90, 52);
-    thGrad.addColorStop(0, skin.highlight);
-    thGrad.addColorStop(0.55, skin.base);
-    thGrad.addColorStop(1, skin.shadow);
-    ctx.fillStyle = thGrad;
-    ctx.fill();
-
-    ctx.save();
-    traceAttachedThumbFill();
-    ctx.clip();
-    ctx.fillStyle = skin.shadow;
-    ctx.globalAlpha = 0.32;
-    ctx.beginPath();
-    ctx.ellipse(-134, 50, 43, 12, 0.08, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = skin.blush;
-    ctx.globalAlpha = 0.88;
-    ctx.beginPath();
-    ctx.arc(thumbCfg.padX, thumbCfg.padY, thumbCfg.rTip * 1.12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    drawDoubleFold(ctx, -146, 20, tRad, 11, skin, 0.48);
-
-    // Contorno superior -> ponta -> inferior do polegar (base esquerda fundida ao monte tenar!)
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-174, -2);
-    ctx.bezierCurveTo(-152, -14, -128, -8, tPTop.x, tPTop.y);
-    ctx.bezierCurveTo(
-      tPTop.x + tUx * thumbCfg.rTip * 0.65, tPTop.y + tUy * thumbCfg.rTip * 0.65,
-      tPApex.x - tRx * thumbCfg.rTip * 0.58, tPApex.y - tRy * thumbCfg.rTip * 0.58,
-      tPApex.x, tPApex.y
-    );
-    ctx.bezierCurveTo(
-      tPApex.x + tRx * thumbCfg.rTip * 0.58, tPApex.y + tRy * thumbCfg.rTip * 0.58,
-      tPBot.x + tUx * thumbCfg.rTip * 0.65, tPBot.y + tUy * thumbCfg.rTip * 0.65,
-      tPBot.x, tPBot.y
-    );
-    ctx.bezierCurveTo(-128, 52, -148, 54, -160, 46);
-    ctx.strokeStyle = skin.line;
-    ctx.lineWidth = 3.1;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.restore(); // Fim do transform da mão fechada
-
-    // 4. Todas as 5 unhas decoradas
-    var allClosed = [thumbCfg].concat(fingerDefs);
-    allClosed.forEach(function (f) {
-      placeFingerNail(
-        ctx,
-        f.idx,
-        ox + f.padX * unit,
-        oy + f.padY * unit,
-        f.rTip * unit,
-        f.ang,
-        timeSec,
-        false,
-        hoveredFinger,
-        skin
-      );
-    });
-  }
-
-  /**
    * Conversão de ponto de tela (sx, sy) -> espaço local da unha (0..400, 0..640)
    */
   function screenToNail(sx, sy, tr) {
@@ -1074,14 +655,16 @@
   var hitCtx = document.createElement('canvas').getContext('2d');
 
   function hitTestNail(sx, sy) {
-    for (var i = 0; i < 5; i++) {
-      var tr = lastTransforms[i];
-      if (!tr) continue;
-      var local = screenToNail(sx, sy, tr);
-      var nail = NG.State.data.nails[i];
-      NG.Shapes.traceNailPath(hitCtx, nail.shape, nail.length, -8);
-      if (hitCtx.isPointInPath(local.x, local.y)) {
-        return { fingerIdx: i, local: local, transform: tr };
+    for (var handIdx = 0; handIdx < 2; handIdx++) {
+      for (var i = 0; i < 5; i++) {
+        var tr = lastTransforms[handIdx][i];
+        if (!tr) continue;
+        var local = screenToNail(sx, sy, tr);
+        var nail = NG.State.getNail(i, handIdx);
+        NG.Shapes.traceNailPath(hitCtx, nail.shape, nail.length, -8);
+        if (hitCtx.isPointInPath(local.x, local.y)) {
+          return { handIdx: handIdx, fingerIdx: i, local: local, transform: tr };
+        }
       }
     }
     return null;
@@ -1099,13 +682,12 @@
 
   function renderFrame(ctx, w, h, timeSec, hoveredFinger) {
     drawBackdrop(ctx, w, h, timeSec);
-    var mode = NG.State.data.viewMode;
-    if (mode === 'zoom') {
+    if (NG.State.data.viewMode === 'zoom') {
       renderZoomFinger(ctx, w, h, timeSec);
-    } else if (mode === 'closed') {
-      renderClosedHand(ctx, w, h, timeSec, hoveredFinger);
-    } else {
-      renderOpenHand(ctx, w, h, timeSec, hoveredFinger);
+      return;
+    }
+    for (var handIdx = 0; handIdx < 2; handIdx++) {
+      renderOpenHand(ctx, w, h, timeSec, hoveredFinger, handIdx);
     }
   }
 
@@ -1115,6 +697,6 @@
     hitTestMiniHand: hitTestMiniHand,
     screenToNail: screenToNail,
     nailToScreen: nailToScreen,
-    getTransform: function (idx) { return lastTransforms[idx]; }
+    getTransform: function (idx, handIdx) { return lastTransforms[handIdx == null ? NG.State.data.activeHand : handIdx][idx]; }
   };
 })(window.NailGame = window.NailGame || {});
