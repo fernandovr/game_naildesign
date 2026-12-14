@@ -219,8 +219,10 @@
   function renderOpenHand(ctx, w, h, timeSec, hoveredFinger, handIdx) {
     var skin = NG.State.getSkinTone();
     var unit = Math.min(w / 760, h / 650, 0.92);
-    var mirrored = handIdx === 1;
-    var ox = w * (mirrored ? 0.735 : 0.265);
+    // A mão esquerda fica à esquerda com o polegar voltado para o centro.
+    // A mão direita fica à direita, também com o polegar voltado para o centro.
+    var mirrored = handIdx === 0;
+    var ox = w * (handIdx === 1 ? 0.735 : 0.265);
     var oy = h * 0.62;
 
     // Geometria anatômica proporcionada dos 4 dedos dorsais (afunilamento suave, leque natural)
@@ -566,10 +568,10 @@
       }
     }
 
-    renderMiniHandSwitcher(ctx, w, h, fingerIdx);
+    renderMiniHandSwitcher(ctx, w, h, fingerIdx, handIdx);
   }
 
-  function renderMiniHandSwitcher(ctx, w, h, activeIdx) {
+  function renderMiniHandSwitcher(ctx, w, h, activeIdx, handIdx) {
     miniFingerHits = [];
     var bx = 18;
     var by = h - 118;
@@ -589,7 +591,15 @@
     ctx.textAlign = 'center';
     ctx.fillText('Trocar Dedo', bx + bw / 2, by + 13);
 
-    var pts = [
+    // A miniatura acompanha a orientação real da mão:
+    // esquerda: polegar à direita; direita: polegar à esquerda.
+    var pts = handIdx === 0 ? [
+      { idx: 4, x: bx + 20, y: by + 48, r: 7.5 },
+      { idx: 3, x: bx + 38, y: by + 35, r: 8 },
+      { idx: 2, x: bx + 57, y: by + 29, r: 8 },
+      { idx: 1, x: bx + 76, y: by + 35, r: 8 },
+      { idx: 0, x: bx + 94, y: by + 62, r: 9 }
+    ] : [
       { idx: 0, x: bx + 20, y: by + 62, r: 9 },
       { idx: 1, x: bx + 38, y: by + 35, r: 8 },
       { idx: 2, x: bx + 57, y: by + 29, r: 8 },
@@ -616,8 +626,9 @@
       ctx.font = '800 9px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(p.idx === 0 ? 'D' : String(p.idx + 1), p.x, p.y + 0.5);
+      ctx.fillText(p.idx === 0 ? 'D' : String(p.idx), p.x, p.y + 0.5);
 
+      // O hit test recebe o índice anatômico, não a posição visual no desenho.
       miniFingerHits.push({ idx: p.idx, x: p.x, y: p.y, r: p.r + 6 });
     });
 
