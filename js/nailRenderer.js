@@ -82,7 +82,9 @@
   }
 
   function drawPatternLayer(ctx, patObj, scale, rotationDeg, opacity, bounds) {
-    var img = getPatternImage(patObj);
+    // O estúdio pode fornecer um canvas de prévia já rasterizado no mesmo tamanho
+    // do arquivo salvo; a unha usa essa mesma função para evitar diferenças visuais.
+    var img = patObj && patObj.image ? patObj.image : getPatternImage(patObj);
     if (!img) return;
     var pat = ctx.createPattern(img, 'repeat');
     if (!pat) return;
@@ -608,6 +610,7 @@
   NG.NailRenderer = {
     preloadAllPatterns: preloadAllPatterns,
     getPatternImage: getPatternImage,
+    drawPatternLayer: drawPatternLayer,
     renderStickerGraphic: renderStickerGraphic,
     getNailCanvas: getNailCanvas,
     drawAnimatedTwinkles: drawAnimatedTwinkles
