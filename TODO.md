@@ -62,3 +62,11 @@
 - [x] Manter a exportação da Foto em PNG na resolução original.
 - [x] Ao abrir uma criação salva, retornar à visão das duas mãos.
 - [x] Validar sintaxe dos nove scripts, IDs e atributos HTML, edição independente/sincronizada, cópia completa e histórico Undo/Redo.
+
+### Etapa 11 — Redesign do Estúdio de Estampas
+- [x] Reorganizar o estúdio em uma área de desenho, ferramentas visuais, ajustes claros e prévias lado a lado.
+- [x] Unificar o bloco de 160×160 usado na prévia de repetição, na prévia da unha e no arquivo PNG salvo.
+- [x] Renderizar a prévia da unha com a mesma rotina de repetição, escala e rotação usada pelo renderizador real.
+- [x] Reduzir o tamanho inicial da estampa na unha e permitir ajuste ao vivo antes de salvar.
+- [x] Reorganizar a escolha de fundo, cor, tamanho do traço, padrões rápidos e nome.
+- [x] Validar sintaxe dos scripts, IDs HTML, referências dos controles e integridade do CSS.
