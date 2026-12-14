@@ -35,17 +35,17 @@
       </div>
 
       <!-- SELETOR DE VISÃO DA MÃO -->
-      <nav class="view-switcher" aria-label="Modo de visualização da mão">
-        <button type="button" class="view-btn active" data-view="open" title="Ver a mão aberta para escolher e pintar cada unha">
+      <nav class="view-switcher" aria-label="Modo de visualização">
+        <button type="button" class="view-btn active" data-view="open" title="Ver as duas mãos abertas e escolher qualquer unha">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 11V6a2 2 0 0 0-4 0v5"/>
             <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
             <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
             <path d="M6 14v-1a2 2 0 0 0-4 0v3a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8v-5a2 2 0 0 0-4 0v2"/>
           </svg>
-          <span>Mão Aberta</span>
+          <span>Duas Mãos</span>
         </button>
-        <button type="button" class="view-btn" data-view="zoom" title="Ver o dedo selecionado bem de perto para detalhar">
+        <button type="button" class="view-btn" data-view="zoom" title="Ver a unha selecionada bem de perto">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="7"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -53,13 +53,6 @@
             <line x1="8" y1="11" x2="14" y2="11"/>
           </svg>
           <span>Zoom no Dedo</span>
-        </button>
-        <button type="button" class="view-btn" data-view="closed" title="Mostrar a mão fechada exibindo todas as unhas decoradas">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 12c0-3 2.5-5 5-5h4a4 4 0 0 1 4 4v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-3z"/>
-            <path d="M9 11h7M9 14h7M9 17h6"/>
-          </svg>
-          <span>Mão Fechada</span>
         </button>
       </nav>
 
@@ -92,6 +85,19 @@
     <main class="workspace" aria-label="Área de criação de nail design">
       <!-- PALCO DO CANVAS -->
       <section class="stage-panel">
+        <!-- SELETOR DA MÃO E OPÇÕES DE SINCRONIZAÇÃO -->
+        <div class="hand-tools-bar">
+          <div class="hand-switch" id="handSwitch" role="group" aria-label="Escolher mão para editar">
+            <span class="hand-switch-label">Editar:</span>
+            <button type="button" class="hand-switch-btn active" data-hand="0" aria-pressed="true">☚ Esquerda</button>
+            <button type="button" class="hand-switch-btn" data-hand="1" aria-pressed="false">Direita ☛</button>
+          </div>
+          <div class="hand-copy-ops">
+            <button type="button" id="btnCopyHand" class="mini-btn" title="Copiar os cinco designs desta mão para a outra">📋 Copiar para direita</button>
+            <button type="button" id="btnMirrorHands" class="mini-btn" aria-pressed="false" title="Copiar a mão atual para a outra e editar as duas juntas">🔗 Editar as duas</button>
+          </div>
+        </div>
+
         <!-- SELETOR RÁPIDO DOS 5 DEDOS -->
         <div class="finger-bar">
           <span class="finger-bar-label">Dedo selecionado:</span>
@@ -103,8 +109,9 @@
             <button type="button" class="finger-pill" role="tab" aria-selected="false" tabindex="-1" data-finger="4">🤙 Mindinho</button>
           </div>
           <div class="finger-quick-ops">
-            <button type="button" id="btnApplyAll" class="mini-btn" title="Copiar estilo desta unha para todas as 5 unhas">✨ Todas Iguais</button>
-            <button type="button" id="btnCopyFinger" class="mini-btn" title="Copiar esta unha para outro dedo">📋 Copiar</button>
+            <button type="button" id="btnApplyAll" class="mini-btn" title="Copiar estilo desta unha para os cinco dedos desta mão">✨ Todos os dedos</button>
+            <button type="button" id="btnCopyFinger" class="mini-btn" title="Copiar esta unha para outros dedos desta mão">📋 Copiar dedo</button>
+            <button type="button" id="btnCopyFingerOther" class="mini-btn" title="Copiar este dedo para o mesmo dedo da outra mão">↔ Outra mão</button>
             <button type="button" id="btnClearNail" class="mini-btn danger-soft" title="Limpar apenas esta unha">🧼 Limpar Unha</button>
           </div>
         </div>
@@ -116,7 +123,7 @@
           <!-- BARRA FLUTUANTE DE ZOOM / MODO -->
           <div class="stage-overlay-top">
             <div class="stage-badge" id="stageHint">
-              Clique em qualquer unha para selecionar ou aplicar o estilo atual!
+              Escolha qualquer unha em uma das mãos para personalizar.
             </div>
             <div class="zoom-nav hidden" id="zoomNav">
               <button type="button" id="btnPrevFinger" class="zoom-step-btn" title="Dedo anterior">◀ Anterior</button>
@@ -482,7 +489,7 @@
             </div>
 
             <div class="sub-section">
-              <button type="button" id="btnResetAll" class="mini-btn danger-soft full-w">🔄 Recomeçar Mão Inteira</button>
+              <button type="button" id="btnResetAll" class="mini-btn danger-soft full-w">🔄 Recomeçar esta mão</button>
             </div>
           </div>
         </div>
