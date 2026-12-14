@@ -587,7 +587,11 @@
     getTargetIndices('chkGradAll').forEach(function (idx) {
       var nail = NG.State.data.nails[idx];
       nail.baseType = 'gradient';
-      nail.gradient = NG.State.cloneData(sourceGradient);
+      // Mantém o objeto da unha em edição: os sliders e seletores de cor
+      // mantêm referências a cada stop durante o arraste contínuo.
+      if (idx !== NG.State.data.selectedFinger) {
+        nail.gradient = NG.State.cloneData(sourceGradient);
+      }
       NG.State.markNailDirty(idx);
     });
 
