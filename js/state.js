@@ -255,7 +255,7 @@
       patternLayer: {
         enabled: false,
         patternId: 'pat_vaquinha',
-        scale: 1,
+        scale: 0.45,
         rotation: 0,
         opacity: 1
       },
