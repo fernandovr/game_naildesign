@@ -480,6 +480,40 @@
     markAllDirtyForHand(1);
   }
 
+  function getAllPatterns() {
+    return state.customPatterns.concat(state.builtinPatterns);
+  }
+
+  function getPatternById(id) {
+    var all = getAllPatterns();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === id) return all[i];
+    }
+    return all[0] || null;
+  }
+
+  function addCustomPattern(patObj) {
+    state.customPatterns.unshift(patObj);
+    safeSet(STORAGE_PATTERNS, state.customPatterns);
+  }
+
+  function getAllStickers() {
+    return state.customStickers.concat(state.builtinStickers);
+  }
+
+  function getStickerById(id) {
+    var all = getAllStickers();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === id) return all[i];
+    }
+    return all[0] || null;
+  }
+
+  function addCustomSticker(stkObj) {
+    state.customStickers.unshift(stkObj);
+    safeSet(STORAGE_STICKERS, state.customStickers);
+  }
+
   function saveAlbumEntry(entry) {
     if (state.album.length >= 18) return false;
     state.album.unshift(entry);
