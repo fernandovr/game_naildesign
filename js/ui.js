@@ -736,7 +736,7 @@
     grid.innerHTML = '';
     var album = NG.State.data.album;
     if (!album.length) {
-      grid.innerHTML = '<p class="helper-text">Nenhuma criação salva ainda. Clique em "Salvar Mão Atual"!</p>';
+      grid.innerHTML = '<p class="helper-text">Nenhuma criação salva ainda. Clique em "Salvar criação atual"!</p>';
       return;
     }
     album.forEach(function (item) {
@@ -768,6 +768,7 @@
           NG.State.data.hands[1].nails = NG.State.cloneData(legacyDesign);
         }
         NG.State.data.activeHand = 0;
+        NG.State.data.viewMode = 'open';
         NG.State.data.editBothHands = false;
         NG.State.data.skinToneId = item.skinToneId || 'pessego';
         NG.State.data.backdropId = item.backdropId || 'salon_pink';
@@ -1425,7 +1426,7 @@
         showToast('Seu álbum está cheio. Apague uma criação antes de salvar outra.');
         return;
       }
-      var thumb = captureCanvasFn();
+      var thumb = captureCanvasFn(true);
       var entry = {
         id: 'alb_' + Date.now(),
         name: 'Design #' + (NG.State.data.album.length + 1),
@@ -1434,7 +1435,10 @@
         skinToneId: NG.State.data.skinToneId,
         backdropId: NG.State.data.backdropId
       };
-      NG.State.saveAlbumEntry(entry);
+      if (!NG.State.saveAlbumEntry(entry)) {
+        showToast('Seu álbum está cheio. Apague uma criação antes de salvar outra.');
+        return;
+      }
       NG.Audio.magic();
       renderAlbumModal();
       showToast('📸 Design salvo no seu Álbum!');
