@@ -101,7 +101,13 @@
 
     var icon = button.querySelector('.kit-card-icon');
     var label = button.querySelector('.kit-card-label');
-    document.getElementById('toolCurrentIcon').textContent = icon ? icon.textContent : '';
+    var currentIcon = document.getElementById('toolCurrentIcon');
+    currentIcon.innerHTML = '';
+    if (icon) {
+      var svg = icon.querySelector('svg');
+      if (svg) currentIcon.appendChild(svg.cloneNode(true));
+      else currentIcon.textContent = icon.textContent;
+    }
     document.getElementById('toolCurrentTitle').textContent = label ? label.textContent : 'Ferramenta';
     document.getElementById('kitHome').classList.add('hidden');
     document.getElementById('toolView').classList.remove('hidden');
