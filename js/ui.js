@@ -1455,8 +1455,12 @@
     NG.PatternStudio.init(function (newPat) {
       NG.State.pushHistory();
       getTargetIndices('chkPatternAll').forEach(function (idx) {
-        NG.State.data.nails[idx].patternLayer.enabled = true;
-        NG.State.data.nails[idx].patternLayer.patternId = newPat.id;
+        var layer = NG.State.data.nails[idx].patternLayer;
+        layer.enabled = true;
+        layer.patternId = newPat.id;
+        layer.scale = Number(newPat.defaultScale) || 0.45;
+        layer.rotation = 0;
+        layer.opacity = 1;
         NG.State.markNailDirty(idx);
       });
       syncAllControls();
