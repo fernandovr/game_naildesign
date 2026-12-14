@@ -234,13 +234,23 @@
     dragStickerRefs = [];
   }
 
-  function captureCleanPng() {
+  function captureCleanPng(includeBothHands) {
+    var width = includeBothHands ? 520 : 900;
+    var height = includeBothHands ? 416 : 720;
     var off = document.createElement('canvas');
-    off.width = 900;
-    off.height = 720;
+    off.width = width;
+    off.height = height;
     var oCtx = off.getContext('2d');
-    NG.HandRenderer.renderFrame(oCtx, 900, 720, performance.now() / 1000, -1);
-    return off.toDataURL('image/png');
+    var previousViewMode = NG.State.data.viewMode;
+
+    if (includeBothHands) NG.State.data.viewMode = 'open';
+    try {
+      NG.HandRenderer.renderFrame(oCtx, width, height, performance.now() / 1000, -1);
+    } finally {
+      NG.State.data.viewMode = previousViewMode;
+    }
+
+    return off.toDataURL(includeBothHands ? 'image/jpeg' : 'image/png', includeBothHands ? 0.82 : undefined);
   }
 
   function loop(ts) {
