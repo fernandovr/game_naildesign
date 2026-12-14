@@ -55,3 +55,10 @@
 - [x] Construir silhueta externa unificada da mão fechada integrada aos arcos das articulações dos 4 dedos e borda hipotenar até o pulso inclinado.
 - [x] Encostar e integrar os 4 dedos dobrados sem vãos de palma nem contornos traseiros de "feijão flutuante", com cel-shading profundo na cova da palma e pregas anatômicas.
 - [x] Validar sintaxe, auditar offline e inspecionar screenshots finais da Mão Fechada comparadas às referências.
+
+### Etapa 10 — Consistência do Álbum e Acessibilidade
+- [x] Remover atributos `aria-labelledby` duplicados nos painéis de ferramentas.
+- [x] Gerar miniaturas compactas em JPEG sempre com a composição das duas mãos, independentemente da visão ativa.
+- [x] Manter a exportação da Foto em PNG na resolução original.
+- [x] Ao abrir uma criação salva, retornar à visão das duas mãos.
+- [x] Validar sintaxe dos nove scripts, IDs e atributos HTML, edição independente/sincronizada, cópia completa e histórico Undo/Redo.
