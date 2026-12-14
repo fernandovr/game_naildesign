@@ -19,7 +19,9 @@
 
   function wireHistoryTransaction(element, key) {
     if (!element) return;
-    element.addEventListener('pointerdown', function () {
+    // O primeiro input acontece antes do handler que altera o estado do jogo.
+    // Assim registramos apenas alterações reais, sem criar Undo ao tocar sem mudar.
+    element.addEventListener('input', function () {
       beginHistoryTransaction(key);
     });
     element.addEventListener('keydown', function (ev) {
@@ -786,6 +788,22 @@
       syncViewButtons();
     });
 
+    document.getElementById('toolTabs').addEventListener('keydown', function (ev) {
+      var current = ev.target.closest('[data-tab]');
+      if (!current) return;
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('#toolTabs .tab-btn'));
+      var index = tabs.indexOf(current);
+      var next = index;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index + tabs.length - 1) % tabs.length;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = tabs.length - 1;
+      else return;
+      ev.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    });
+
     // Visões da mão
     document.querySelectorAll('.view-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -818,6 +836,22 @@
       NG.State.data.selectedPlacedStickerId = null;
       NG.Audio.select();
       syncAllControls();
+    });
+
+    document.getElementById('fingerPills').addEventListener('keydown', function (ev) {
+      var current = ev.target.closest('[data-finger]');
+      if (!current) return;
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('#fingerPills .finger-pill'));
+      var index = buttons.indexOf(current);
+      var next = index;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % buttons.length;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index + buttons.length - 1) % buttons.length;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = buttons.length - 1;
+      else return;
+      ev.preventDefault();
+      buttons[next].focus();
+      buttons[next].click();
     });
 
     document.getElementById('btnPrevFinger').addEventListener('click', function () {
@@ -932,7 +966,6 @@
     document.getElementById('btnSound').addEventListener('click', function () {
       var on = NG.Audio.toggle();
       document.getElementById('soundIcon').textContent = on ? '🔊' : '🔇';
-      document.getElementById('btnSound').setAttribute('aria-pressed', on ? 'true' : 'false');
       document.getElementById('btnSound').setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     document.getElementById('btnSurprise').addEventListener('click', applySurpriseIdea);
