@@ -446,7 +446,9 @@
     if (bestGap < 0.01) return false;
 
     var position = Math.round(((left.pos + right.pos) / 2) * 100) / 100;
+    if (stops.some(function (stop) { return Math.round(stop.pos * 100) === Math.round(position * 100); })) return false;
     var color = interpolateGradientColor(left.color, right.color, 0.5);
+    NG.State.pushHistory();
     stops.push({ color: color, pos: position });
     stops.sort(function (a, b) { return a.pos - b.pos; });
     return true;
@@ -489,7 +491,7 @@
       wireHistoryTransaction(color, 'gradient-color-' + index);
       color.addEventListener('input', function () {
         stop.color = color.value;
-        renderGradientPreviews(grad);
+        applyCurrentGradient(false);
       });
 
       var positionLabel = document.createElement('output');
