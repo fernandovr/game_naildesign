@@ -4,6 +4,7 @@
   var STORAGE_PATTERNS = 'nail_studio_custom_patterns_v1';
   var STORAGE_STICKERS = 'nail_studio_custom_stickers_v1';
   var STORAGE_ALBUM    = 'nail_studio_album_v1';
+  var STORAGE_GRADIENTS = 'nail_studio_custom_gradients_v1';
   var memoryFallback = {};
 
   function safeGet(key, fallbackVal) {
@@ -255,7 +256,7 @@
       patternLayer: {
         enabled: false,
         patternId: 'pat_vaquinha',
-        scale: 1,
+        scale: 0.45,
         rotation: 0,
         opacity: 1
       },
@@ -312,6 +313,7 @@
     ],
     builtinPatterns: createBuiltinPatterns(),
     customPatterns: safeGet(STORAGE_PATTERNS, []),
+    customGradients: Array.isArray(safeGet(STORAGE_GRADIENTS, [])) ? safeGet(STORAGE_GRADIENTS, []) : [],
     builtinStickers: createBuiltinStickers(),
     customStickers: safeGet(STORAGE_STICKERS, []),
     album: safeGet(STORAGE_ALBUM, []),
@@ -497,6 +499,30 @@
     safeSet(STORAGE_PATTERNS, state.customPatterns);
   }
 
+  function getCustomGradients() {
+    return state.customGradients;
+  }
+
+  function addCustomGradient(gradientObj) {
+    var entry = {
+      id: 'grad_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
+      name: String(gradientObj.name || 'Meu degradê').trim().slice(0, 32),
+      type: gradientObj.type || 'linear-v',
+      stops: cloneData(gradientObj.stops || [])
+    };
+    state.customGradients.unshift(entry);
+    state.customGradients = state.customGradients.slice(0, 30);
+    safeSet(STORAGE_GRADIENTS, state.customGradients);
+    return entry;
+  }
+
+  function deleteCustomGradient(id) {
+    state.customGradients = state.customGradients.filter(function (item) {
+      return item.id !== id;
+    });
+    safeSet(STORAGE_GRADIENTS, state.customGradients);
+  }
+
   function getAllStickers() {
     return state.customStickers.concat(state.builtinStickers);
   }
@@ -562,6 +588,9 @@
     getAllPatterns: getAllPatterns,
     getPatternById: getPatternById,
     addCustomPattern: addCustomPattern,
+    getCustomGradients: getCustomGradients,
+    addCustomGradient: addCustomGradient,
+    deleteCustomGradient: deleteCustomGradient,
     getAllStickers: getAllStickers,
     getStickerById: getStickerById,
     addCustomSticker: addCustomSticker,

@@ -55,3 +55,63 @@
 - [x] Construir silhueta externa unificada da mão fechada integrada aos arcos das articulações dos 4 dedos e borda hipotenar até o pulso inclinado.
 - [x] Encostar e integrar os 4 dedos dobrados sem vãos de palma nem contornos traseiros de "feijão flutuante", com cel-shading profundo na cova da palma e pregas anatômicas.
 - [x] Validar sintaxe, auditar offline e inspecionar screenshots finais da Mão Fechada comparadas às referências.
+
+### Etapa 10 — Consistência do Álbum e Acessibilidade
+- [x] Remover atributos `aria-labelledby` duplicados nos painéis de ferramentas.
+- [x] Gerar miniaturas compactas em JPEG sempre com a composição das duas mãos, independentemente da visão ativa.
+- [x] Manter a exportação da Foto em PNG na resolução original.
+- [x] Ao abrir uma criação salva, retornar à visão das duas mãos.
+- [x] Validar sintaxe dos nove scripts, IDs e atributos HTML, edição independente/sincronizada, cópia completa e histórico Undo/Redo.
+
+### Etapa 11 — Redesign do Estúdio de Estampas
+- [x] Reorganizar o estúdio em uma área de desenho, ferramentas visuais, ajustes claros e prévias lado a lado.
+- [x] Unificar o bloco de 160×160 usado na prévia de repetição, na prévia da unha e no arquivo PNG salvo.
+- [x] Renderizar a prévia da unha com a mesma rotina de repetição, escala e rotação usada pelo renderizador real.
+- [x] Reduzir o tamanho inicial da estampa na unha e permitir ajuste ao vivo antes de salvar.
+- [x] Reorganizar a escolha de fundo, cor, tamanho do traço, padrões rápidos e nome.
+- [x] Validar sintaxe dos scripts, IDs HTML, referências dos controles e integridade do CSS.
+
+### Etapa 12 — Redesign e Correção do Criador de Degradê
+- [x] Reorganizar a categoria em prévia ao vivo na unha, edição das cores, direção e combinações prontas.
+- [x] Exibir cada stop com seletor de cor, slider de posição e percentual legível.
+- [x] Adicionar novas cores no maior intervalo livre, com cor intermediária calculada, mantendo o limite de 2 a 5 cores.
+- [x] Fazer cores, posições e direções atualizarem a unha em tempo real e respeitarem a opção de aplicar nas cinco unhas.
+- [x] Compartilhar a mesma rotina de Canvas entre a renderização real da unha e sua prévia no editor.
+- [x] Corrigir a substituição prematura do objeto de degradê durante a edição contínua dos sliders.
+- [x] Validar sintaxe dos scripts, estrutura HTML/CSS, mudanças consecutivas de cor/posição, adição de cores e aplicação nas cinco unhas.
+
+
+### Etapa 13 — Editor de Degradê por Mapa e Coleção
+- [x] Substituir sliders individuais por uma faixa horizontal única com marcadores arrastáveis diretamente no mapa de cores.
+- [x] Manter a identidade e a ordem de cada cor, impedindo que os marcadores se cruzem durante o ajuste.
+- [x] Separar a direção aplicada à unha (vertical, horizontal, diagonal ou redonda) do mapa horizontal de cores.
+- [x] Permitir salvar degradês nomeados, persistir a coleção localmente, aplicar novamente e excluir itens salvos.
+- [x] Preservar o uso das combinações prontas e a aplicação em uma ou nas cinco unhas.
+
+
+### Etapa 14 — Editor de Degradê com Pontos Reordenáveis
+- [x] Usar uma única faixa de degradê, removendo a faixa duplicada na área de prévia.
+- [x] Permitir adicionar pontos tocando diretamente na faixa, com cor inicial interpolada da posição clicada.
+- [x] Permitir arrastar os pontos uns sobre os outros e trocar sua ordem sem perder a identidade de cada cor.
+- [x] Oferecer edição da cor e posição exata do ponto selecionado.
+- [x] Remover o limite artificial de cinco cores, com suporte a 20 ou mais pontos.
+- [x] Normalizar posições duplicadas para evitar mapeamentos coincidentes e atualizar o mesmo mapa nas cinco unhas.
+- [x] Manter as quatro direções da unha independentes da faixa horizontal.
+
+
+### Etapa 15 — Editor de Degradê Personalizado e Pontos Reordenáveis
+- [x] Remover a visualização duplicada da faixa e manter um único mapa como editor principal.
+- [x] Permitir adicionar pontos clicando diretamente na posição desejada do mapa, com cor interpolada.
+- [x] Permitir arrastar os pontos através de outros e mudar sua ordem sem perder a identidade de cada cor.
+- [x] Adicionar painel de edição do ponto selecionado com cor, posição numérica e remoção.
+- [x] Remover o limite fixo de cinco cores, suportando 20 ou mais pontos.
+- [x] Evitar posições duplicadas e preservar todos os pontos no renderizador Canvas.
+- [x] Garantir que o mesmo mapa seja aplicado nas cinco unhas quando essa opção estiver ativa.
+
+
+### Etapa 16 — Correção da Orientação das Mãos e Seletor de Dedos
+- [x] Manter a mão esquerda no lado esquerdo e a direita no lado direito, corrigindo a orientação anatômica de cada silhueta.
+- [x] Virar os polegares para dentro, em direção ao centro entre as mãos.
+- [x] Espelhar a miniatura de seleção de dedos conforme a mão ativa.
+- [x] Manter os índices anatômicos dos dedos ligados aos alvos de clique, independentemente da posição visual na miniatura.
+- [x] Validar as posições dos polegares e a seleção dos cinco dedos de ambas as mãos.

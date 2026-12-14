@@ -241,7 +241,7 @@
           </div>
 
           <!-- ABA 2: CORES SÓLIDAS (NEUTRAS, PASTÉIS, VIBRANTES, METÁLICAS) -->
-          <div class="tab-pane" id="tab-colors" role="tabpanel" aria-labelledby="tool-tab-colors" aria-labelledby="tool-tab-colors">
+          <div class="tab-pane" id="tab-colors" role="tabpanel" aria-labelledby="tool-tab-colors">
             <div class="pane-header">
               <h3>Esmaltes & Cores</h3>
               <label class="toggle-chip">
@@ -259,52 +259,140 @@
             <div id="colorCategories"></div>
           </div>
 
-          <!-- ABA 3: DEGRADÊ MULTI-COR (2 A 5 CORES) -->
-          <div class="tab-pane" id="tab-gradient" role="tabpanel" aria-labelledby="tool-tab-gradient" aria-labelledby="tool-tab-gradient">
-            <div class="pane-header">
-              <h3>Criador de Degradê</h3>
-              <label class="toggle-chip">
+          <!-- ABA 3: EDITOR DE DEGRADÊ -->
+          <div class="tab-pane" id="tab-gradient" role="tabpanel" aria-labelledby="tool-tab-gradient">
+            <div class="pane-header gradient-pane-header">
+              <div>
+                <h3>Meu Degradê</h3>
+                <span class="gradient-live-hint">Crie sua própria mistura, ponto por ponto.</span>
+              </div>
+              <label class="toggle-chip gradient-all-toggle">
                 <input type="checkbox" id="chkGradAll">
-                <span>Aplicar em todas</span>
+                <span>Nas 5 unhas</span>
               </label>
             </div>
-            
 
-            <div class="grad-preview-box">
-              <div class="grad-preview-bar" id="gradPreviewBar"></div>
-            </div>
-
-            <div class="sub-section">
-              <div class="row-between">
-                <h4>Cores do Degradê (<span id="gradCountLabel">3</span>)</h4>
-                <div class="row-gap-sm">
-                  <button type="button" id="btnAddGradStop" class="mini-btn primary-soft">+ Cor</button>
-                  <button type="button" id="btnInvertGrad" class="mini-btn" title="Inverter ordem das cores">⇄ Inverter</button>
+            <section class="gradient-live-preview" aria-label="Prévia do degradê na unha">
+              <div class="gradient-preview-heading">
+                <span>Prévia na unha</span>
+                <span class="gradient-live-indicator"><i></i> AO VIVO</span>
+              </div>
+              <div class="gradient-preview-stage">
+                <canvas id="gradNailPreview" width="150" height="190" aria-label="Visualização do degradê aplicado em uma unha"></canvas>
+                <div class="gradient-preview-details">
+                  <strong id="gradPreviewName">Seu degradê</strong>
+                  <span id="gradPreviewDescription">Ajuste os pontos e veja o resultado.</span>
+                  <small>Prévia atualizada em tempo real</small>
                 </div>
               </div>
-              <div class="grad-stops-list" id="gradStopsList"></div>
-            </div>
+            </section>
 
-            <div class="sub-section">
-              <h4>Direção do Degradê</h4>
-              <div class="pill-row" id="gradTypeRow">
-                <button type="button" class="opt-pill active" data-gtype="linear-v">↕ Vertical</button>
-                <button type="button" class="opt-pill" data-gtype="linear-h">↔ Horizontal</button>
-                <button type="button" class="opt-pill" data-gtype="diagonal">⤢ Diagonal</button>
-                <button type="button" class="opt-pill" data-gtype="radial">◎ Aura Centro</button>
+            <section class="gradient-editor-section gradient-map-editor">
+              <div class="gradient-section-heading">
+                <div>
+                  <span class="gradient-step">01 · EDITOR DE CORES</span>
+                  <h4>Mapa do degradê</h4>
+                </div>
+                <span class="gradient-stop-count" id="gradCountLabel">3 cores</span>
               </div>
-            </div>
+              <p class="gradient-map-instructions">Clique na faixa para adicionar uma cor. Arraste os marcadores para mudar a posição e a ordem.</p>
+              <div class="gradient-map-track" id="gradMapTrack" role="group" aria-label="Mapa horizontal do degradê">
+                <div class="gradient-map-spectrum" id="gradMapSpectrum"></div>
+                <div class="gradient-map-handles" id="gradMapHandles"></div>
+              </div>
+              <div class="gradient-map-scale" aria-hidden="true">
+                <span>0%</span><span>50%</span><span>100%</span>
+              </div>
 
-            <button type="button" id="btnApplyGradient" class="cta-full">🌈 Aplicar Degradê na Unha</button>
+              <div class="gradient-stop-inspector" id="gradStopInspector">
+                <div class="gradient-inspector-heading">
+                  <strong id="gradSelectedName">Cor 1 selecionada</strong>
+                  <span id="gradSelectedPositionLabel">0%</span>
+                </div>
+                <div class="gradient-inspector-controls">
+                  <label class="gradient-inspector-color">
+                    <span>Cor</span>
+                    <input type="color" id="gradSelectedColor" value="#ff85c0" aria-label="Cor selecionada">
+                  </label>
+                  <label class="gradient-inspector-position">
+                    <span>Posição (%)</span>
+                    <input type="number" id="gradSelectedPosition" min="0" max="100" step="0.1" value="0" inputmode="decimal">
+                  </label>
+                  <button type="button" id="btnDeleteGradStop" class="gradient-delete-selected" title="Remover o ponto selecionado">
+                    Remover ponto
+                  </button>
+                </div>
+              </div>
 
-            <div class="sub-section">
-              <h4>Combinações Prontas</h4>
+              <div class="gradient-add-row">
+                <button type="button" id="btnAddGradStop" class="gradient-add-btn">
+                  <span>＋</span> Adicionar ponto
+                </button>
+                <button type="button" id="btnInvertGrad" class="gradient-invert-btn" title="Inverter a sequência do degradê">
+                  ⇄ Inverter
+                </button>
+              </div>
+            </section>
+
+            <section class="gradient-editor-section">
+              <div class="gradient-section-heading">
+                <div>
+                  <span class="gradient-step">02 · DIREÇÃO NA UNHA</span>
+                  <h4>Orientação da mistura</h4>
+                </div>
+              </div>
+              <p class="gradient-map-instructions">A orientação altera apenas a unha. O mapa de cores permanece horizontal.</p>
+              <div class="gradient-direction-grid" id="gradTypeRow" role="group" aria-label="Direção do degradê na unha">
+                <button type="button" class="gradient-direction-btn" data-gtype="linear-v" aria-pressed="false">
+                  <span class="gradient-direction-icon direction-vertical">↕</span>
+                  <strong>Vertical</strong>
+                  <small>De cima para baixo</small>
+                </button>
+                <button type="button" class="gradient-direction-btn" data-gtype="linear-h" aria-pressed="false">
+                  <span class="gradient-direction-icon direction-horizontal">↔</span>
+                  <strong>Horizontal</strong>
+                  <small>De um lado ao outro</small>
+                </button>
+                <button type="button" class="gradient-direction-btn" data-gtype="diagonal" aria-pressed="false">
+                  <span class="gradient-direction-icon direction-diagonal">⤢</span>
+                  <strong>Diagonal</strong>
+                  <small>Em uma inclinação</small>
+                </button>
+                <button type="button" class="gradient-direction-btn" data-gtype="radial" aria-pressed="false">
+                  <span class="gradient-direction-icon direction-radial">◎</span>
+                  <strong>Redondo</strong>
+                  <small>Do centro para fora</small>
+                </button>
+              </div>
+            </section>
+
+            <section class="gradient-editor-section gradient-saved-section">
+              <div class="gradient-section-heading">
+                <div>
+                  <span class="gradient-step">03 · MINHA COLEÇÃO</span>
+                  <h4>Degradês salvos</h4>
+                </div>
+              </div>
+              <div class="gradient-save-row">
+                <input type="text" id="gradSaveName" maxlength="32" placeholder="Nome do degradê" aria-label="Nome do degradê para salvar">
+                <button type="button" id="btnSaveGradient" class="gradient-save-btn">Salvar</button>
+              </div>
+              <div class="gradient-saved-grid" id="savedGradientsGrid"></div>
+            </section>
+
+            <section class="gradient-editor-section gradient-presets-section">
+              <div class="gradient-section-heading">
+                <div>
+                  <span class="gradient-step">04 · INSPIRAÇÃO</span>
+                  <h4>Combinações prontas</h4>
+                </div>
+              </div>
               <div class="grad-presets-grid" id="gradPresetsGrid"></div>
-            </div>
+            </section>
           </div>
 
           <!-- ABA 4: FRANCESINHA -->
-          <div class="tab-pane" id="tab-french" role="tabpanel" aria-labelledby="tool-tab-french" aria-labelledby="tool-tab-french">
+          <div class="tab-pane" id="tab-french" role="tabpanel" aria-labelledby="tool-tab-french">
             <div class="pane-header">
               <h3>Francesinha & Pontas</h3>
               <label class="toggle-chip">
@@ -361,7 +449,7 @@
           </div>
 
           <!-- ABA 5: ESTAMPAS (PATTERNS) -->
-          <div class="tab-pane" id="tab-patterns" role="tabpanel" aria-labelledby="tool-tab-patterns" aria-labelledby="tool-tab-patterns">
+          <div class="tab-pane" id="tab-patterns" role="tabpanel" aria-labelledby="tool-tab-patterns">
             <div class="pane-header">
               <h3>Estampas & Texturas</h3>
               <label class="toggle-chip">
@@ -383,7 +471,7 @@
               </div>
               <label class="slider-field">
                 <span>Tamanho da Estampa</span>
-                <input type="range" id="patScale" min="0.35" max="2.2" step="0.05" value="1">
+                <input type="range" id="patScale" min="0.2" max="1.5" step="0.05" value="0.45">
               </label>
               <label class="slider-field">
                 <span>Rotação</span>
@@ -397,7 +485,7 @@
           </div>
 
           <!-- ABA 6: PINCÉIS & GLITTER -->
-          <div class="tab-pane" id="tab-brushes" role="tabpanel" aria-labelledby="tool-tab-brushes" aria-labelledby="tool-tab-brushes">
+          <div class="tab-pane" id="tab-brushes" role="tabpanel" aria-labelledby="tool-tab-brushes">
             <div class="pane-header">
               <h3>Pincéis & Glitter</h3>
               <button type="button" id="btnZoomForBrush" class="mini-btn primary-soft">🔍 Dar Zoom no Dedo</button>
@@ -458,7 +546,7 @@
           </div>
 
           <!-- ABA 7: ADESIVOS & JOIAS -->
-          <div class="tab-pane" id="tab-stickers" role="tabpanel" aria-labelledby="tool-tab-stickers" aria-labelledby="tool-tab-stickers">
+          <div class="tab-pane" id="tab-stickers" role="tabpanel" aria-labelledby="tool-tab-stickers">
             <div class="pane-header">
               <h3>Adesivos & Pedrarias</h3>
               <span class="badge-tip">Clique para colar</span>
@@ -473,7 +561,7 @@
           </div>
 
           <!-- ABA 8: MÃO E CENÁRIO -->
-          <div class="tab-pane" id="tab-hand" role="tabpanel" aria-labelledby="tool-tab-hand" aria-labelledby="tool-tab-hand">
+          <div class="tab-pane" id="tab-hand" role="tabpanel" aria-labelledby="tool-tab-hand">
             <div class="pane-header">
               <h3>Tom de Pele & Cenário</h3>
             </div>
@@ -498,83 +586,127 @@
     </main>
   </div>
 
-  <!-- MODAL 1: ESTÚDIO CRIADOR DE ESTAMPAS (PATTERNS) -->
+  <!-- MODAL 1: ESTÚDIO CRIADOR DE ESTAMPAS -->
   <div class="modal-backdrop hidden" id="patternModal" role="dialog" aria-modal="true" aria-labelledby="patternModalTitle">
-    <div class="modal-card modal-lg">
-      <div class="modal-header">
-        <h2 id="patternModalTitle">🎨 Estúdio Criador de Estampas</h2>
+    <div class="modal-card modal-lg pattern-studio-modal">
+      <div class="modal-header pattern-studio-header">
+        <div>
+          <span class="pattern-modal-eyebrow">ESTÚDIO CRIATIVO</span>
+          <h2 id="patternModalTitle">🎨 Criar Estampa</h2>
+        </div>
         <button type="button" class="modal-close" data-close-modal="patternModal" aria-label="Fechar">✕</button>
       </div>
-      <div class="modal-body studio-layout">
-        <div class="studio-canvas-col">
-          <div class="canvas-checker-wrap">
-            <canvas id="patternCanvas" width="320" height="320"></canvas>
-          </div>
-          <p class="helper-text center">Desenhe! O padrão se repete magicamente nas bordas.</p>
-        </div>
 
-        <div class="studio-controls-col">
-          <div class="studio-preview-row">
+      <div class="modal-body pattern-studio-layout">
+        <section class="pattern-editor-column" aria-label="Área de desenho da estampa">
+          <div class="pattern-section-heading">
             <div>
-              <span class="mini-label">Repetição 2×2:</span>
-              <canvas id="patternTilePreview" width="110" height="110" class="preview-box"></canvas>
+              <span class="pattern-step">01 · DESENHO</span>
+              <h3>Monte seu padrão</h3>
             </div>
-            <div>
-              <span class="mini-label">Na Unha:</span>
-              <canvas id="patternNailPreview" width="90" height="110" class="preview-box"></canvas>
-            </div>
+            <span class="pattern-live-tag"><span></span> Repetição automática</span>
           </div>
 
-          <div class="sub-section">
-            <h4>Fundo da Estampa</h4>
-            <div class="row-gap-sm wrap">
-              <button type="button" id="patBgTransparent" class="mini-btn active">🏁 Transparente</button>
-              <input type="color" id="patBgColor" value="#ffffff" title="Cor de fundo da estampa">
-              <button type="button" id="patBgApply" class="mini-btn">Usar Cor no Fundo</button>
+          <div class="canvas-checker-wrap pattern-editor-frame">
+            <canvas id="patternCanvas" width="320" height="320" aria-label="Área para desenhar uma estampa repetível"></canvas>
+          </div>
+          <p class="pattern-hint">Desenhe até as bordas: o desenho continua do outro lado sem deixar emendas.</p>
+
+          <div class="pattern-editor-tools">
+            <div class="pattern-control-heading">
+              <span class="pattern-step">02 · FERRAMENTA</span>
+              <span class="pattern-current-tool" id="patCurrentToolLabel">Pincel</span>
+            </div>
+            <div class="pattern-tool-grid" id="patToolGrid" role="group" aria-label="Ferramentas de desenho">
+              <button type="button" class="pattern-tool-btn active" data-ptool="brush" aria-pressed="true" title="Pincel"><span>🖌️</span><small>Pincel</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="dots" aria-pressed="false" title="Bolinhas"><span>⚪</span><small>Bolinhas</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="cow" aria-pressed="false" title="Manchas"><span>🐄</span><small>Manchas</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="heart" aria-pressed="false" title="Corações"><span>💗</span><small>Corações</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="star" aria-pressed="false" title="Estrelas"><span>⭐</span><small>Estrelas</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="diamond" aria-pressed="false" title="Losangos"><span>🔶</span><small>Losangos</small></button>
+              <button type="button" class="pattern-tool-btn" data-ptool="flower" aria-pressed="false" title="Flores"><span>🌸</span><small>Flores</small></button>
+              <button type="button" class="pattern-tool-btn pattern-eraser-btn" data-ptool="eraser" aria-pressed="false" title="Borracha"><span>🧽</span><small>Borracha</small></button>
+            </div>
+
+            <div class="pattern-drawing-options">
+              <label class="pattern-color-control">
+                <span>Cor do desenho</span>
+                <input type="color" id="patDrawColor" value="#4a2511" aria-label="Cor do desenho">
+              </label>
+              <label class="pattern-size-control">
+                <span>Tamanho do traço <strong id="patSizeLabel">16</strong></span>
+                <input type="range" id="patDrawSize" min="4" max="48" value="16">
+              </label>
+            </div>
+
+            <div class="pattern-quick-row">
+              <span>Começar com:</span>
+              <button type="button" id="patQuickStripes" class="pattern-quick-btn">▤ Listras</button>
+              <button type="button" id="patQuickGrid" class="pattern-quick-btn">▦ Xadrez</button>
+              <button type="button" id="patQuickCow" class="pattern-quick-btn">🐄 Vaquinha</button>
+              <button type="button" id="patClearCanvas" class="pattern-clear-btn" title="Limpar desenho">Limpar</button>
             </div>
           </div>
+        </section>
 
-          <div class="sub-section">
-            <h4>Ferramenta de Desenho</h4>
-            <div class="pill-grid" id="patToolGrid">
-              <button type="button" class="opt-pill active" data-ptool="brush">🖌️ Pincel</button>
-              <button type="button" class="opt-pill" data-ptool="dots">⚪ Bolinhas</button>
-              <button type="button" class="opt-pill" data-ptool="cow">🐄 Mancha Vaquinha</button>
-              <button type="button" class="opt-pill" data-ptool="heart">💖 Coração</button>
-              <button type="button" class="opt-pill" data-ptool="star">⭐ Estrela</button>
-              <button type="button" class="opt-pill" data-ptool="diamond">🔶 Losango</button>
-              <button type="button" class="opt-pill" data-ptool="flower">🌸 Florzinha</button>
-              <button type="button" class="opt-pill" data-ptool="eraser">🧽 Borracha</button>
+        <aside class="pattern-settings-column" aria-label="Pré-visualização e opções da estampa">
+          <section class="pattern-preview-panel">
+            <div class="pattern-section-heading">
+              <div>
+                <span class="pattern-step">03 · RESULTADO</span>
+                <h3>Veja como vai ficar</h3>
+              </div>
+              <span class="pattern-preview-live">AO VIVO</span>
             </div>
-          </div>
 
-          <div class="sub-section">
-            <div class="row-between">
-              <span>Cor do traço/carimbo:</span>
-              <input type="color" id="patDrawColor" value="#4a2511">
+            <div class="pattern-preview-grid">
+              <div class="pattern-preview-card">
+                <canvas id="patternTilePreview" width="128" height="128" aria-label="Prévia da repetição da estampa"></canvas>
+                <strong>Repetição</strong>
+                <small>Como o bloco se encaixa</small>
+              </div>
+              <div class="pattern-preview-card pattern-nail-preview-card">
+                <canvas id="patternNailPreview" width="112" height="150" aria-label="Prévia da estampa aplicada em uma unha"></canvas>
+                <strong>Na unha</strong>
+                <small>Mesmo tamanho da aplicação</small>
+              </div>
             </div>
-            <label class="slider-field">
-              <span>Tamanho: <strong id="patSizeLabel">22</strong>px</span>
-              <input type="range" id="patDrawSize" min="6" max="64" value="22">
+
+            <label class="pattern-nail-scale">
+              <span><strong>Tamanho na unha</strong><b id="patNailScaleLabel">45%</b></span>
+              <input type="range" id="patNailScale" min="0.2" max="1.25" step="0.05" value="0.45">
             </label>
-          </div>
+            <p class="pattern-preview-note">A prévia da unha usa o mesmo bloco, escala e repetição que serão salvos.</p>
+          </section>
 
-          <div class="row-gap-sm wrap">
-            <button type="button" id="patQuickStripes" class="mini-btn">🦓 Listras</button>
-            <button type="button" id="patQuickGrid" class="mini-btn">🏁 Xadrez</button>
-            <button type="button" id="patQuickCow" class="mini-btn">🐄 Gerar Vaquinha</button>
-            <button type="button" id="patClearCanvas" class="mini-btn danger-soft">🗑️ Limpar</button>
-          </div>
+          <section class="pattern-option-card">
+            <div class="pattern-section-heading compact">
+              <div>
+                <span class="pattern-step">04 · FUNDO</span>
+                <h3>Fundo do padrão</h3>
+              </div>
+            </div>
+            <div class="pattern-background-options">
+              <button type="button" id="patBgTransparent" class="pattern-bg-choice active" aria-pressed="true">
+                <span class="pattern-transparent-icon"></span>
+                <span>Transparente</span>
+              </button>
+              <label class="pattern-bg-color">
+                <span class="pattern-bg-color-chip"><input type="color" id="patBgColor" value="#ffffff" aria-label="Escolher cor de fundo"></span>
+                <span>Cor sólida</span>
+              </label>
+            </div>
+          </section>
 
-          <div class="sub-section">
-            <label class="text-field">
-              <span>Nome da Estampa:</span>
-              <input type="text" id="patNameInput" maxlength="24" value="Minha Estampa Mágica" placeholder="Ex: Vaquinha Rosa">
+          <section class="pattern-option-card pattern-save-card">
+            <span class="pattern-step">05 · FINALIZAR</span>
+            <label class="pattern-name-field">
+              <span>Nome da estampa</span>
+              <input type="text" id="patNameInput" maxlength="24" value="Minha Estampa" placeholder="Ex.: Flores e corações">
             </label>
-          </div>
-
-          <button type="button" id="patSaveBtn" class="cta-full">✅ Salvar Estampa e Usar na Unha</button>
-        </div>
+            <button type="button" id="patSaveBtn" class="cta-full pattern-save-btn">💖 Salvar e aplicar na unha</button>
+          </section>
+        </aside>
       </div>
     </div>
   </div>
@@ -685,7 +817,7 @@
       <div class="modal-body">
         <div class="row-between mb-sm">
           <p class="helper-text">Suas criações salvas ficam guardadas aqui no navegador!</p>
-          <button type="button" id="btnSaveCurrentAlbum" class="mini-btn primary-soft">💾 Salvar Mão Atual</button>
+          <button type="button" id="btnSaveCurrentAlbum" class="mini-btn primary-soft">💾 Salvar criação atual</button>
         </div>
         <div class="album-grid" id="albumGrid"></div>
       </div>

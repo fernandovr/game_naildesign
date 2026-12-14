@@ -3,6 +3,10 @@
 
   var confirmCallback = null;
   var historyTransactions = Object.create(null);
+  var gradientSelectedStopId = null;
+  var gradientStopCounter = 0;
+  var gradientSelectedStopId = null;
+  var gradientStopCounter = 0;
 
   function beginHistoryTransaction(key) {
     if (historyTransactions[key]) return;
@@ -49,10 +53,10 @@
       ['Aplicar em todas', 'Use a opção no topo para pintar as cinco unhas de uma vez.']
     ],
     gradient: [
-      ['Cores', 'Misture de duas a cinco cores.'],
-      ['Posição', 'Mude onde cada cor aparece no degradê.'],
-      ['Direção', 'Escolha como as cores se misturam.'],
-      ['Combinações', 'Toque em uma combinação pronta para experimentar.']
+      ['Mapa de cores', 'Clique na faixa para adicionar pontos de cor diretamente no degradê.'],
+      ['Mudar a ordem', 'Arraste um marcador para além de outro. A cor acompanha o marcador e a ordem é atualizada.'],
+      ['Personalizar um ponto', 'Selecione um marcador para trocar sua cor ou digitar a posição exata.'],
+      ['Degradês salvos', 'Dê um nome e salve suas misturas para reutilizar quando quiser.']
     ],
     french: [
       ['Estilo da ponta', 'Escolha o desenho da francesinha.'],
@@ -347,116 +351,533 @@
     syncAllControls();
   }
 
+  function gradientStopsCss(gradient) {
+    var stops = (gradient.stops || []).slice().sort(function (a, b) { return a.pos - b.pos; });
+    return stops.map(function (stop) {
+      var position = Math.max(0, Math.min(100, Number(stop.pos) * 100)).toFixed(2);
+      return stop.color + ' ' + position + '%';
+    }).join(', ');
+  }
+
+  function gradientCssBackground(gradient) {
+    // O mapa representa sempre a sequência horizontal de cores.
+    // A direção escolhida é aplicada apenas pelo renderizador da unha.
+    return 'linear-gradient(90deg, ' + gradientStopsCss(gradient) + ')';
+  }
+
+  function renderGradientPreviews(gradient) {
+    var canvas = document.getElementById('gradNailPreview');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var nail = currentNail();
+    var metrics = NG.Shapes.getNailMetrics(nail.shape, nail.length);
+    var scale = Math.min(
+      (canvas.width - 24) / (metrics.hw * 2.65),
+      (canvas.height - 28) / (metrics.bodyH + 58)
+    );
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height - 12);
+    ctx.scale(scale, scale);
+    ctx.translate(-metrics.cx, -metrics.baseY);
+    NG.Shapes.traceNailPath(ctx, nail.shape, nail.length, 0);
+    ctx.save();
+    ctx.clip();
+    NG.NailRenderer.applyGradientFill(ctx, gradient, metrics);
+    ctx.fillRect(0, 0, NG.Shapes.NAIL_CANVAS.w, NG.Shapes.NAIL_CANVAS.h);
+    ctx.restore();
+    NG.Shapes.traceNailPath(ctx, nail.shape, nail.length, 0);
+    ctx.strokeStyle = NG.State.getSkinTone().line;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+
+    var descriptions = {
+      'linear-v': 'As cores descem do topo até a base.',
+      'linear-h': 'As cores passam de um lado ao outro.',
+      diagonal: 'As cores atravessam a unha na diagonal.',
+      radial: 'A mistura começa no centro e se espalha.'
+    };
+    document.getElementById('gradPreviewDescription').textContent =
+      descriptions[gradient.type] || descriptions['linear-v'];
+  }
+
+  function interpolateGradientColor(a, b, amount) {
+    function toRgb(hex) {
+      var value = String(hex || '#000000').replace('#', '');
+      if (value.length === 3) value = value.split('').map(function (c) { return c + c; }).join('');
+      var number = parseInt(value, 16);
+      return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+    }
+    var ca = toRgb(a);
+    var cb = toRgb(b);
+    var rgb = ca.map(function (value, index) {
+      return Math.round(value + (cb[index] - value) * amount);
+    });
+    return '#' + rgb.map(function (value) {
+      return value.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  function createGradientStopId() {
+    gradientStopCounter += 1;
+    return 'gradstop_' + Date.now() + '_' + gradientStopCounter;
+  }
+
+  function createGradientStopId() {
+    gradientStopCounter += 1;
+    return 'gradstop_' + Date.now() + '_' + gradientStopCounter;
+  }
+
+  function normalizeGradientStops(gradient) {
+    if (!gradient || !Array.isArray(gradient.stops)) return;
+    gradient.stops = gradient.stops.filter(function (stop) {
+      return stop && typeof stop.color === 'string' && Number.isFinite(Number(stop.pos));
+    });
+    gradient.stops.forEach(function (stop) {
+      if (!stop.id) stop.id = createGradientStopId();
+      stop.pos = Math.max(0, Math.min(1, Number(stop.pos)));
+    });
+    gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
+
+    // Corrige offsets coincidentes sem impor limite fixo para a quantidade de cores.
+    var count = gradient.stops.length;
+    var minGap = count > 1 ? Math.min(0.001, 0.9 / (count - 1)) : 0;
+    for (var i = 1; i < count; i++) {
+      gradient.stops[i].pos = Math.max(
+        gradient.stops[i].pos,
+        gradient.stops[i - 1].pos + minGap
+      );
+    }
+    if (count > 1 && gradient.stops[count - 1].pos > 1) {
+      gradient.stops[count - 1].pos = 1;
+      for (var j = count - 2; j >= 0; j--) {
+        gradient.stops[j].pos = Math.min(
+          gradient.stops[j].pos,
+          gradient.stops[j + 1].pos - minGap
+        );
+      }
+    }
+    gradient.stops.forEach(function (stop) {
+      stop.pos = Math.max(0, Math.min(1, stop.pos));
+    });
+  }
+
+  function getGradientStopById(gradient, id) {
+    if (!gradient || !Array.isArray(gradient.stops)) return null;
+    for (var i = 0; i < gradient.stops.length; i++) {
+      if (gradient.stops[i].id === id) return gradient.stops[i];
+    }
+    return null;
+  }
+
+  function updateGradientMapVisuals(gradient) {
+    var spectrum = document.getElementById('gradMapSpectrum');
+    if (spectrum) spectrum.style.background = gradientCssBackground(gradient);
+
+    var handles = document.getElementById('gradMapHandles');
+    if (handles) {
+      Array.prototype.forEach.call(handles.querySelectorAll('[data-grad-id]'), function (marker) {
+        var stop = getGradientStopById(gradient, marker.getAttribute('data-grad-id'));
+        if (!stop) return;
+        marker.style.left = (stop.pos * 100) + '%';
+        marker.setAttribute('aria-valuenow', (stop.pos * 100).toFixed(1));
+        marker.setAttribute('aria-label', 'Ponto de cor em ' + (stop.pos * 100).toFixed(1) + '%');
+        marker.classList.toggle('selected', stop.id === gradientSelectedStopId);
+        marker.title = (stop.pos * 100).toFixed(1) + '%';
+        var dot = marker.querySelector('.gradient-map-handle-color');
+        if (dot) dot.style.background = stop.color;
+      });
+    }
+
+    var selected = getGradientStopById(gradient, gradientSelectedStopId);
+    if (selected) {
+      document.getElementById('gradSelectedName').textContent =
+        'Ponto ' + (gradient.stops.indexOf(selected) + 1) + ' selecionado';
+      document.getElementById('gradSelectedPositionLabel').textContent =
+        (selected.pos * 100).toFixed(1) + '%';
+      document.getElementById('gradSelectedColor').value = selected.color;
+      var positionInput = document.getElementById('gradSelectedPosition');
+      if (document.activeElement !== positionInput) {
+        positionInput.value = (selected.pos * 100).toFixed(1);
+      }
+      document.getElementById('btnDeleteGradStop').disabled = gradient.stops.length <= 2;
+    }
+  }
+
+  function selectGradientStop(stopId) {
+    var gradient = currentNail().gradient;
+    normalizeGradientStops(gradient);
+    var stop = getGradientStopById(gradient, stopId);
+    if (!stop) return;
+    gradientSelectedStopId = stop.id;
+    updateGradientMapVisuals(gradient);
+  }
+
+  function placeGradientStop(gradient, stop, requested) {
+    if (!gradient || !stop) return false;
+    var oldPosition = stop.pos;
+    var direction = requested >= oldPosition ? 1 : -1;
+    var minGap = Math.min(0.001, 0.9 / Math.max(1, gradient.stops.length - 1));
+    var candidate = Math.max(0, Math.min(1, requested));
+    var others = gradient.stops.filter(function (item) { return item !== stop; });
+
+    // A cor pode atravessar outras cores; só evita que duas alças ocupem o mesmo ponto.
+    for (var attempt = 0; attempt < others.length + 2; attempt++) {
+      var collision = null;
+      var closest = Infinity;
+      others.forEach(function (other) {
+        var distance = Math.abs(other.pos - candidate);
+        if (distance < minGap - 0.0000001 && distance < closest) {
+          closest = distance;
+          collision = other;
+        }
+      });
+      if (!collision) break;
+
+      var next = collision.pos + direction * minGap;
+      if (next < 0 || next > 1) next = collision.pos - direction * minGap;
+      if (next < 0 || next > 1) break;
+      candidate = next;
+    }
+
+    candidate = Math.max(0, Math.min(1, candidate));
+    if (Math.abs(candidate - oldPosition) < 0.0000001) return false;
+    stop.pos = candidate;
+    gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
+    return true;
+  }
+
+  function setGradientStopPosition(gradient, stop, clientX) {
+    var track = document.getElementById('gradMapTrack');
+    if (!track || !stop) return false;
+    var rect = track.getBoundingClientRect();
+    if (!rect.width) return false;
+    var requested = (clientX - rect.left) / rect.width;
+    var changed = placeGradientStop(gradient, stop, requested);
+    if (changed) {
+      updateGradientMapVisuals(gradient);
+      applyCurrentGradient(false);
+    }
+    return changed;
+  }
+
+  function interpolateGradientColor(a, b, amount) {
+    function toRgb(hex) {
+      var value = String(hex || '#000000').replace('#', '');
+      if (value.length === 3) value = value.split('').map(function (c) { return c + c; }).join('');
+      var number = parseInt(value, 16);
+      return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+    }
+    var ca = toRgb(a);
+    var cb = toRgb(b);
+    var rgb = ca.map(function (value, index) {
+      return Math.round(value + (cb[index] - value) * amount);
+    });
+    return '#' + rgb.map(function (value) {
+      return value.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  function sampleGradientColor(gradient, position) {
+    var stops = gradient.stops.slice().sort(function (a, b) { return a.pos - b.pos; });
+    if (position <= stops[0].pos) return stops[0].color;
+    if (position >= stops[stops.length - 1].pos) return stops[stops.length - 1].color;
+    for (var i = 0; i < stops.length - 1; i++) {
+      var left = stops[i];
+      var right = stops[i + 1];
+      if (position >= left.pos && position <= right.pos) {
+        var span = right.pos - left.pos;
+        var amount = span > 0 ? (position - left.pos) / span : 0;
+        return interpolateGradientColor(left.color, right.color, amount);
+      }
+    }
+    return stops[stops.length - 1].color;
+  }
+
+  function addGradientStopAt(gradient, requestedPosition) {
+    normalizeGradientStops(gradient);
+    var position = Math.max(0, Math.min(1, requestedPosition));
+    var color = sampleGradientColor(gradient, position);
+    var stop = { id: createGradientStopId(), color: color, pos: position };
+    var gap = Math.min(0.001, 0.9 / Math.max(1, gradient.stops.length));
+    var collision = gradient.stops.some(function (item) {
+      return Math.abs(item.pos - position) < gap - 0.0000001;
+    });
+
+    if (collision) {
+      var found = false;
+      for (var step = 1; step <= gradient.stops.length + 2 && !found; step++) {
+        var delta = step * gap;
+        var candidates = [position + delta, position - delta];
+        for (var c = 0; c < candidates.length; c++) {
+          var candidate = candidates[c];
+          if (candidate < 0 || candidate > 1) continue;
+          var isFree = gradient.stops.every(function (item) {
+            return Math.abs(item.pos - candidate) >= gap - 0.0000001;
+          });
+          if (isFree) {
+            stop.pos = candidate;
+            found = true;
+            break;
+          }
+        }
+      }
+      if (!found) return null;
+    }
+
+    gradient.stops.push(stop);
+    gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
+    return stop;
+  }
+
+  function addBalancedGradientStop() {
+    var gradient = currentNail().gradient;
+    normalizeGradientStops(gradient);
+    var anchors = [{ pos: 0 }].concat(gradient.stops).concat([{ pos: 1 }]);
+    var bestGap = -1;
+    var bestPosition = 0.5;
+    for (var i = 0; i < anchors.length - 1; i++) {
+      var gap = anchors[i + 1].pos - anchors[i].pos;
+      if (gap > bestGap) {
+        bestGap = gap;
+        bestPosition = (anchors[i].pos + anchors[i + 1].pos) / 2;
+      }
+    }
+    if (bestGap <= 0.001) return null;
+    NG.State.pushHistory();
+    return addGradientStopAt(gradient, bestPosition);
+  }
+
+  function setSelectedGradientPosition(value) {
+    var gradient = currentNail().gradient;
+    var stop = getGradientStopById(gradient, gradientSelectedStopId);
+    var percentage = Number(value);
+    if (!stop || !Number.isFinite(percentage)) return;
+    NG.State.pushHistory();
+    if (placeGradientStop(gradient, stop, percentage / 100)) {
+      updateGradientMapVisuals(gradient);
+      applyCurrentGradient(false);
+    }
+  }
+
+  function deleteSelectedGradientStop() {
+    var gradient = currentNail().gradient;
+    if (gradient.stops.length <= 2) return;
+    var index = gradient.stops.findIndex(function (stop) { return stop.id === gradientSelectedStopId; });
+    if (index < 0) return;
+    NG.State.pushHistory();
+    gradient.stops.splice(index, 1);
+    var next = gradient.stops[Math.max(0, index - 1)] || gradient.stops[0];
+    gradientSelectedStopId = next.id;
+    applyCurrentGradient(false);
+    renderGradientTab();
+    NG.Audio.pop();
+  }
+
+  function applyGradientToTargets(sourceGradient) {
+    var copy = NG.State.cloneData(sourceGradient);
+    NG.State.pushHistory();
+    getTargetIndices('chkGradAll').forEach(function (idx) {
+      var target = NG.State.data.nails[idx];
+      target.baseType = 'gradient';
+      target.gradient = NG.State.cloneData(copy);
+      NG.State.markNailDirty(idx);
+    });
+    NG.Audio.magic();
+    syncAllControls();
+  }
+
+  function renderSavedGradients() {
+    var grid = document.getElementById('savedGradientsGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    var saved = NG.State.getCustomGradients();
+
+    if (!saved.length) {
+      var empty = document.createElement('p');
+      empty.className = 'gradient-saved-empty';
+      empty.textContent = 'Seus degradês salvos aparecerão aqui.';
+      grid.appendChild(empty);
+      return;
+    }
+
+    saved.forEach(function (item) {
+      var card = document.createElement('div');
+      card.className = 'gradient-saved-card';
+
+      var apply = document.createElement('button');
+      apply.type = 'button';
+      apply.className = 'gradient-saved-apply';
+      apply.title = 'Usar o degradê ' + item.name;
+
+      var chip = document.createElement('span');
+      chip.className = 'gradient-saved-chip';
+      chip.style.background = gradientCssBackground(item);
+
+      var name = document.createElement('strong');
+      name.textContent = item.name;
+      apply.appendChild(chip);
+      apply.appendChild(name);
+      apply.addEventListener('click', function () {
+        applyGradientToTargets(item);
+      });
+
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'gradient-saved-delete';
+      remove.textContent = '×';
+      remove.title = 'Excluir ' + item.name;
+      remove.setAttribute('aria-label', 'Excluir degradê ' + item.name);
+      remove.addEventListener('click', function () {
+        NG.State.deleteCustomGradient(item.id);
+        renderSavedGradients();
+        showToast('Degradê removido da coleção.');
+      });
+
+      card.appendChild(apply);
+      card.appendChild(remove);
+      grid.appendChild(card);
+    });
+  }
+
   function renderGradientTab() {
     var nail = currentNail();
-    var grad = nail.gradient;
-    var stops = grad.stops;
+    var gradient = nail.gradient;
+    if (!gradient || !Array.isArray(gradient.stops) || gradient.stops.length < 2) {
+      nail.gradient = {
+        type: 'linear-v',
+        stops: [
+          { color: '#ff85c0', pos: 0 },
+          { color: '#fde047', pos: 0.5 },
+          { color: '#60a5fa', pos: 1 }
+        ]
+      };
+      gradient = nail.gradient;
+    }
+    normalizeGradientStops(gradient);
+    if (!getGradientStopById(gradient, gradientSelectedStopId)) {
+      gradientSelectedStopId = gradient.stops[0].id;
+    }
 
-    document.getElementById('gradCountLabel').textContent = String(stops.length);
-    document.getElementById('btnAddGradStop').disabled = stops.length >= 5;
+    document.getElementById('gradCountLabel').textContent =
+      gradient.stops.length + (gradient.stops.length === 1 ? ' cor' : ' cores');
+    document.getElementById('btnAddGradStop').disabled = false;
+    document.getElementById('btnDeleteGradStop').disabled = gradient.stops.length <= 2;
+    renderGradientPreviews(gradient);
 
-    var sorted = stops.slice().sort(function (a, b) { return a.pos - b.pos; });
-    var cssStops = sorted.map(function (s) {
-      return s.color + ' ' + Math.round(s.pos * 100) + '%';
-    }).join(', ');
-    document.getElementById('gradPreviewBar').style.background = 'linear-gradient(90deg, ' + cssStops + ')';
+    var mapHandles = document.getElementById('gradMapHandles');
+    mapHandles.innerHTML = '';
+    gradient.stops.forEach(function (stop, index) {
+      var marker = document.createElement('button');
+      marker.type = 'button';
+      marker.className = 'gradient-map-handle';
+      marker.setAttribute('data-grad-id', stop.id);
+      marker.style.left = (stop.pos * 100) + '%';
+      marker.setAttribute('role', 'slider');
+      marker.setAttribute('aria-valuemin', '0');
+      marker.setAttribute('aria-valuemax', '100');
+      marker.setAttribute('aria-valuenow', (stop.pos * 100).toFixed(1));
+      marker.setAttribute('aria-label', 'Ponto ' + (index + 1) + ', ' + (stop.pos * 100).toFixed(1) + '%');
 
-    var list = document.getElementById('gradStopsList');
-    list.innerHTML = '';
-    stops.forEach(function (st, i) {
-      var row = document.createElement('div');
-      row.className = 'grad-stop-item';
+      var colorDot = document.createElement('span');
+      colorDot.className = 'gradient-map-handle-color';
+      colorDot.style.background = stop.color;
+      marker.appendChild(colorDot);
 
-      var colIn = document.createElement('input');
-      colIn.type = 'color';
-      colIn.value = st.color;
-      wireHistoryTransaction(colIn, 'gradient-color-' + i);
-      colIn.addEventListener('input', function () {
-        st.color = colIn.value;
-        applyCurrentGradient(false);
+      marker.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        selectGradientStop(stop.id);
+        marker.setPointerCapture(ev.pointerId);
+        marker.dataset.dragging = 'true';
+        marker.dataset.moved = 'false';
+        marker.dataset.startX = String(ev.clientX);
       });
-
-      var range = document.createElement('input');
-      range.type = 'range';
-      range.min = '0';
-      range.max = '100';
-      range.value = String(Math.round(st.pos * 100));
-      wireHistoryTransaction(range, 'gradient-position-' + i);
-      range.addEventListener('input', function () {
-        st.pos = Number(range.value) / 100;
-        applyCurrentGradient(false);
+      marker.addEventListener('pointermove', function (ev) {
+        if (marker.dataset.dragging !== 'true') return;
+        if (marker.dataset.moved !== 'true' &&
+            Math.abs(ev.clientX - Number(marker.dataset.startX)) > 1) {
+          NG.State.pushHistory();
+          marker.dataset.moved = 'true';
+        }
+        if (marker.dataset.moved === 'true') {
+          setGradientStopPosition(gradient, stop, ev.clientX);
+        }
       });
-
-      var delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'mini-btn danger-soft';
-      delBtn.textContent = '✕';
-      delBtn.disabled = stops.length <= 2;
-      delBtn.title = 'Remover esta cor do degradê';
-      delBtn.addEventListener('click', function () {
-        if (stops.length <= 2) return;
-        NG.State.pushHistory();
-        stops.splice(i, 1);
-        applyCurrentGradient(false);
-        renderGradientTab();
+      function finishDrag() {
+        var changed = marker.dataset.moved === 'true';
+        marker.dataset.dragging = 'false';
+        if (changed) {
+          normalizeGradientStops(gradient);
+          renderGradientTab();
+        }
+      }
+      marker.addEventListener('pointerup', finishDrag);
+      marker.addEventListener('pointercancel', finishDrag);
+      marker.addEventListener('lostpointercapture', finishDrag);
+      marker.addEventListener('click', function () {
+        selectGradientStop(stop.id);
       });
-
-      row.appendChild(colIn);
-      row.appendChild(range);
-      row.appendChild(delBtn);
-      list.appendChild(row);
+      marker.addEventListener('keydown', function (ev) {
+        var delta = ev.shiftKey ? 5 : 1;
+        var next = stop.pos * 100;
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') next -= delta;
+        else if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') next += delta;
+        else return;
+        ev.preventDefault();
+        selectGradientStop(stop.id);
+        setSelectedGradientPosition(Math.max(0, Math.min(100, next)));
+      });
+      mapHandles.appendChild(marker);
     });
 
-    document.querySelectorAll('#gradTypeRow [data-gtype]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-gtype') === grad.type);
+    updateGradientMapVisuals(gradient);
+    document.querySelectorAll('#gradTypeRow [data-gtype]').forEach(function (button) {
+      var selected = button.getAttribute('data-gtype') === gradient.type;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
 
-    var pGrid = document.getElementById('gradPresetsGrid');
-    pGrid.innerHTML = '';
-    NG.State.GRADIENT_PRESETS.forEach(function (pr) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'grad-preset-btn';
+    var presetGrid = document.getElementById('gradPresetsGrid');
+    presetGrid.innerHTML = '';
+    NG.State.GRADIENT_PRESETS.forEach(function (preset) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'grad-preset-btn';
       var chip = document.createElement('div');
       chip.className = 'grad-preset-chip';
-      chip.style.background = 'linear-gradient(90deg, ' + pr.stops.map(function (s) {
-        return s.color + ' ' + Math.round(s.pos * 100) + '%';
-      }).join(', ') + ')';
-      var nm = document.createElement('span');
-      nm.textContent = pr.name;
-      btn.appendChild(chip);
-      btn.appendChild(nm);
-      btn.addEventListener('click', function () {
-        NG.State.pushHistory();
-        getTargetIndices('chkGradAll').forEach(function (idx) {
-          var n = NG.State.data.nails[idx];
-          n.baseType = 'gradient';
-          n.gradient = {
-            type: pr.type,
-            stops: NG.State.cloneData(pr.stops)
-          };
-          NG.State.markNailDirty(idx);
-        });
-        NG.Audio.magic();
-        syncAllControls();
+      chip.style.background = gradientCssBackground(preset);
+      var name = document.createElement('span');
+      name.textContent = preset.name;
+      button.appendChild(chip);
+      button.appendChild(name);
+      button.addEventListener('click', function () {
+        applyGradientToTargets(preset);
       });
-      pGrid.appendChild(btn);
+      presetGrid.appendChild(button);
     });
+
+    renderSavedGradients();
   }
 
   function applyCurrentGradient(recordHistory) {
     if (recordHistory) NG.State.pushHistory();
-    var srcGrad = NG.State.cloneData(currentNail().gradient);
+    var activeGradient = currentNail().gradient;
+    normalizeGradientStops(activeGradient);
+    var sourceGradient = NG.State.cloneData(activeGradient);
+
     getTargetIndices('chkGradAll').forEach(function (idx) {
-      var n = NG.State.data.nails[idx];
-      n.baseType = 'gradient';
-      n.gradient = NG.State.cloneData(srcGrad);
+      var nail = NG.State.data.nails[idx];
+      nail.baseType = 'gradient';
+      if (idx !== NG.State.data.selectedFinger) {
+        nail.gradient = NG.State.cloneData(sourceGradient);
+      }
       NG.State.markNailDirty(idx);
     });
-    var sorted = srcGrad.stops.slice().sort(function (a, b) { return a.pos - b.pos; });
-    document.getElementById('gradPreviewBar').style.background = 'linear-gradient(90deg, ' + sorted.map(function (s) {
-      return s.color + ' ' + Math.round(s.pos * 100) + '%';
-    }).join(', ') + ')';
+
+    updateGradientMapVisuals(activeGradient);
+    renderGradientPreviews(activeGradient);
     syncUndoRedoButtons();
   }
 
@@ -736,7 +1157,7 @@
     grid.innerHTML = '';
     var album = NG.State.data.album;
     if (!album.length) {
-      grid.innerHTML = '<p class="helper-text">Nenhuma criação salva ainda. Clique em "Salvar Mão Atual"!</p>';
+      grid.innerHTML = '<p class="helper-text">Nenhuma criação salva ainda. Clique em "Salvar criação atual"!</p>';
       return;
     }
     album.forEach(function (item) {
@@ -768,6 +1189,7 @@
           NG.State.data.hands[1].nails = NG.State.cloneData(legacyDesign);
         }
         NG.State.data.activeHand = 0;
+        NG.State.data.viewMode = 'open';
         NG.State.data.editBothHands = false;
         NG.State.data.skinToneId = item.skinToneId || 'pessego';
         NG.State.data.backdropId = item.backdropId || 'salon_pink';
@@ -1203,38 +1625,117 @@
 
     // Aba Degradê
     document.getElementById('btnAddGradStop').addEventListener('click', function () {
-      var stops = currentNail().gradient.stops;
-      if (stops.length >= 5) return;
-      NG.State.pushHistory();
-      var extraCols = ['#a855f7', '#2dd4bf', '#fb7185', '#fde047', '#60a5fa'];
-      stops.push({ color: extraCols[stops.length % extraCols.length], pos: 0.75 });
+      var stop = addBalancedGradientStop();
+      if (!stop) {
+        NG.Audio.pop();
+        showToast('Não há espaço livre suficiente para inserir outro ponto.');
+        return;
+      }
+      gradientSelectedStopId = stop.id;
       applyCurrentGradient(false);
       renderGradientTab();
+      NG.Audio.pop();
     });
+
+    document.getElementById('gradMapTrack').addEventListener('click', function (ev) {
+      if (ev.target.closest('.gradient-map-handle')) return;
+      var rect = this.getBoundingClientRect();
+      if (!rect.width) return;
+      var position = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      NG.State.pushHistory();
+      var stop = addGradientStopAt(currentNail().gradient, position);
+      if (!stop) {
+        NG.Audio.pop();
+        showToast('Não há espaço livre neste trecho do mapa.');
+        return;
+      }
+      gradientSelectedStopId = stop.id;
+      applyCurrentGradient(false);
+      renderGradientTab();
+      NG.Audio.pop();
+    });
+
+    document.getElementById('gradSelectedColor').addEventListener('input', function (ev) {
+      var stop = getGradientStopById(currentNail().gradient, gradientSelectedStopId);
+      if (!stop) return;
+      if (!historyTransactions['gradient-selected-color']) {
+        NG.State.pushHistory();
+        historyTransactions['gradient-selected-color'] = true;
+      }
+      stop.color = ev.target.value;
+      applyCurrentGradient(false);
+      updateGradientMapVisuals(currentNail().gradient);
+    });
+    document.getElementById('gradSelectedColor').addEventListener('change', function () {
+      historyTransactions['gradient-selected-color'] = false;
+    });
+
+    document.getElementById('gradSelectedPosition').addEventListener('input', function (ev) {
+      if (ev.target.value === '') return;
+      var value = Number(ev.target.value);
+      if (!Number.isFinite(value)) return;
+      var gradient = currentNail().gradient;
+      var stop = getGradientStopById(gradient, gradientSelectedStopId);
+      if (!stop) return;
+      if (!historyTransactions['gradient-selected-position']) {
+        NG.State.pushHistory();
+        historyTransactions['gradient-selected-position'] = true;
+      }
+      if (placeGradientStop(gradient, stop, Math.max(0, Math.min(100, value)) / 100)) {
+        applyCurrentGradient(false);
+        updateGradientMapVisuals(gradient);
+      }
+    });
+    document.getElementById('gradSelectedPosition').addEventListener('change', function () {
+      historyTransactions['gradient-selected-position'] = false;
+      renderGradientTab();
+    });
+    document.getElementById('btnDeleteGradStop').addEventListener('click', deleteSelectedGradientStop);
 
     document.getElementById('btnInvertGrad').addEventListener('click', function () {
       NG.State.pushHistory();
-      var stops = currentNail().gradient.stops;
-      stops.forEach(function (s) { s.pos = Math.round((1 - s.pos) * 100) / 100; });
+      var gradient = currentNail().gradient;
+      gradient.stops.forEach(function (stop) {
+        stop.pos = 1 - stop.pos;
+      });
+      gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
       applyCurrentGradient(false);
-      NG.Audio.pop();
       renderGradientTab();
+      NG.Audio.pop();
     });
 
     document.getElementById('gradTypeRow').addEventListener('click', function (ev) {
-      var btn = ev.target.closest('[data-gtype]');
-      if (!btn) return;
+      var button = ev.target.closest('[data-gtype]');
+      if (!button) return;
       NG.State.pushHistory();
-      currentNail().gradient.type = btn.getAttribute('data-gtype');
+      currentNail().gradient.type = button.getAttribute('data-gtype');
       applyCurrentGradient(false);
-      NG.Audio.select();
       renderGradientTab();
+      NG.Audio.select();
     });
 
-    document.getElementById('btnApplyGradient').addEventListener('click', function () {
-      applyCurrentGradient(true);
+    document.getElementById('btnSaveGradient').addEventListener('click', function () {
+      var nameInput = document.getElementById('gradSaveName');
+      var name = nameInput.value.trim();
+      if (!name) {
+        showToast('Digite um nome para salvar este degradê.');
+        nameInput.focus();
+        return;
+      }
+      var gradient = currentNail().gradient;
+      var saved = NG.State.addCustomGradient({
+        name: name,
+        type: gradient.type,
+        stops: gradient.stops
+      });
+      nameInput.value = '';
+      renderSavedGradients();
       NG.Audio.magic();
-      showToast('🌈 Degradê aplicado!');
+      showToast('Degradê "' + saved.name + '" salvo na sua coleção!');
+    });
+
+    document.getElementById('gradSaveName').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') document.getElementById('btnSaveGradient').click();
     });
 
     // Aba Francesinha
@@ -1425,7 +1926,7 @@
         showToast('Seu álbum está cheio. Apague uma criação antes de salvar outra.');
         return;
       }
-      var thumb = captureCanvasFn();
+      var thumb = captureCanvasFn(true);
       var entry = {
         id: 'alb_' + Date.now(),
         name: 'Design #' + (NG.State.data.album.length + 1),
@@ -1434,7 +1935,10 @@
         skinToneId: NG.State.data.skinToneId,
         backdropId: NG.State.data.backdropId
       };
-      NG.State.saveAlbumEntry(entry);
+      if (!NG.State.saveAlbumEntry(entry)) {
+        showToast('Seu álbum está cheio. Apague uma criação antes de salvar outra.');
+        return;
+      }
       NG.Audio.magic();
       renderAlbumModal();
       showToast('📸 Design salvo no seu Álbum!');
@@ -1451,8 +1955,12 @@
     NG.PatternStudio.init(function (newPat) {
       NG.State.pushHistory();
       getTargetIndices('chkPatternAll').forEach(function (idx) {
-        NG.State.data.nails[idx].patternLayer.enabled = true;
-        NG.State.data.nails[idx].patternLayer.patternId = newPat.id;
+        var layer = NG.State.data.nails[idx].patternLayer;
+        layer.enabled = true;
+        layer.patternId = newPat.id;
+        layer.scale = Number(newPat.defaultScale) || 0.45;
+        layer.rotation = 0;
+        layer.opacity = 1;
         NG.State.markNailDirty(idx);
       });
       syncAllControls();
