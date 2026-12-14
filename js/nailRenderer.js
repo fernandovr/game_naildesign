@@ -4,21 +4,24 @@
   var NAIL_W = NG.Shapes.NAIL_CANVAS.w;
   var NAIL_H = NG.Shapes.NAIL_CANVAS.h;
 
-  var nailCaches = [];
-  var strokeLayers = [];
+  var nailCaches = [[], []];
+  var strokeLayers = [[], []];
   var patternImgCache = {};
-  var sparkleSpots = [[], [], [], [], []];
+  var sparkleSpots = [[], []];
 
-  for (var i = 0; i < 5; i++) {
-    var c = document.createElement('canvas');
-    c.width = NAIL_W;
-    c.height = NAIL_H;
-    nailCaches.push(c);
+  for (var handIdx = 0; handIdx < 2; handIdx++) {
+    for (var i = 0; i < 5; i++) {
+      var c = document.createElement('canvas');
+      c.width = NAIL_W;
+      c.height = NAIL_H;
+      nailCaches[handIdx].push(c);
 
-    var s = document.createElement('canvas');
-    s.width = NAIL_W;
-    s.height = NAIL_H;
-    strokeLayers.push(s);
+      var s = document.createElement('canvas');
+      s.width = NAIL_W;
+      s.height = NAIL_H;
+      strokeLayers[handIdx].push(s);
+      sparkleSpots[handIdx].push([]);
+    }
   }
 
   function getPatternImage(patternObj, onReady) {
@@ -393,11 +396,12 @@
     ctx.restore();
   }
 
-  function rebuildNail(fingerIdx) {
-    var nail = NG.State.data.nails[fingerIdx];
-    var canvas = nailCaches[fingerIdx];
+  function rebuildNail(fingerIdx, handIdx) {
+    handIdx = handIdx == null ? NG.State.data.activeHand : handIdx;
+    var nail = NG.State.getNail(fingerIdx, handIdx);
+    var canvas = nailCaches[handIdx][fingerIdx];
     var ctx = canvas.getContext('2d');
-    var strokeCanvas = strokeLayers[fingerIdx];
+    var strokeCanvas = strokeLayers[handIdx][fingerIdx];
     var sCtx = strokeCanvas.getContext('2d');
     var spots = [];
 
@@ -569,19 +573,21 @@
     ctx.stroke();
     ctx.restore();
 
-    sparkleSpots[fingerIdx] = spots.slice(0, 20);
-    NG.State.data.dirtyNails[fingerIdx] = false;
+    sparkleSpots[handIdx][fingerIdx] = spots.slice(0, 20);
+    NG.State.data.dirtyNails[handIdx][fingerIdx] = false;
   }
 
-  function getNailCanvas(fingerIdx) {
-    if (NG.State.data.dirtyNails[fingerIdx]) {
-      rebuildNail(fingerIdx);
+  function getNailCanvas(fingerIdx, handIdx) {
+    handIdx = handIdx == null ? NG.State.data.activeHand : handIdx;
+    if (NG.State.data.dirtyNails[handIdx][fingerIdx]) {
+      rebuildNail(fingerIdx, handIdx);
     }
-    return nailCaches[fingerIdx];
+    return nailCaches[handIdx][fingerIdx];
   }
 
-  function drawAnimatedTwinkles(ctx, fingerIdx, timeSec) {
-    var spots = sparkleSpots[fingerIdx];
+  function drawAnimatedTwinkles(ctx, fingerIdx, timeSec, handIdx) {
+    handIdx = handIdx == null ? NG.State.data.activeHand : handIdx;
+    var spots = sparkleSpots[handIdx][fingerIdx];
     if (!spots || !spots.length) return;
     for (var i = 0; i < spots.length; i++) {
       var sp = spots[i];
