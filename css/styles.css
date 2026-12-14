@@ -2428,3 +2428,32 @@ h4 {
   .kit-grid .kit-card { min-height: 78px; }
   .kit-card-label { font-size: .58rem; }
 }
+
+
+
+/* Pictogramas consistentes: cada ferramenta tem uma cor própria. */
+.kit-home {
+  justify-content: center;
+}
+.kit-card-icon {
+  color: #7659c8;
+}
+.kit-card-icon svg,
+.tool-view-icon svg {
+  display: block;
+  width: 29px;
+  height: 29px;
+}
+.kit-card[data-tab="shape"] .kit-card-icon { background: #fbeaf4; color: #c84b91; }
+.kit-card[data-tab="colors"] .kit-card-icon { background: #fff2df; color: #c27c2c; }
+.kit-card[data-tab="gradient"] .kit-card-icon { background: #eeeaff; color: #7659cf; }
+.kit-card[data-tab="french"] .kit-card-icon { background: #fff7df; color: #bd8a27; }
+.kit-card[data-tab="patterns"] .kit-card-icon { background: #e8f6f0; color: #399879; }
+.kit-card[data-tab="brushes"] .kit-card-icon { background: #e9f1ff; color: #5278c8; }
+.kit-card[data-tab="stickers"] .kit-card-icon { background: #ffedf1; color: #d45f89; }
+.kit-card[data-tab="hand"] .kit-card-icon { background: #e9f4fb; color: #4c89b4; }
+.tool-view-icon svg {
+  width: 25px;
+  height: 25px;
+  color: #7659c8;
+}
