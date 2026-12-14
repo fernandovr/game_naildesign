@@ -3,6 +3,8 @@
 
   var confirmCallback = null;
   var historyTransactions = Object.create(null);
+  var gradientSelectedStopId = null;
+  var gradientStopCounter = 0;
 
   function beginHistoryTransaction(key) {
     if (historyTransactions[key]) return;
@@ -49,9 +51,9 @@
       ['Aplicar em todas', 'Use a opção no topo para pintar as cinco unhas de uma vez.']
     ],
     gradient: [
-      ['Mapa de cores', 'As cores ficam em uma faixa horizontal, na ordem em que aparecem no degradê.'],
-      ['Dividir o degradê', 'Arraste as bolinhas diretamente na faixa. Cada cor mantém sua identidade e não cruza outra.'],
-      ['Direção na unha', 'Vertical, horizontal, diagonal ou redondo. A direção não altera o mapa de cores.'],
+      ['Mapa de cores', 'Clique na faixa para adicionar pontos de cor diretamente no degradê.'],
+      ['Mudar a ordem', 'Arraste um marcador para além de outro. A cor acompanha o marcador e a ordem é atualizada.'],
+      ['Personalizar um ponto', 'Selecione um marcador para trocar sua cor ou digitar a posição exata.'],
       ['Degradês salvos', 'Dê um nome e salve suas misturas para reutilizar quando quiser.']
     ],
     french: [
@@ -362,9 +364,6 @@
   }
 
   function renderGradientPreviews(gradient) {
-    var bar = document.getElementById('gradPreviewBar');
-    bar.style.background = gradientCssBackground(gradient);
-
     var canvas = document.getElementById('gradNailPreview');
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
@@ -421,98 +420,257 @@
     }).join('');
   }
 
+  function createGradientStopId() {
+    gradientStopCounter += 1;
+    return 'gradstop_' + Date.now() + '_' + gradientStopCounter;
+  }
+
   function normalizeGradientStops(gradient) {
     if (!gradient || !Array.isArray(gradient.stops)) return;
+    gradient.stops = gradient.stops.filter(function (stop) {
+      return stop && typeof stop.color === 'string' && Number.isFinite(Number(stop.pos));
+    });
     gradient.stops.forEach(function (stop) {
-      stop.pos = Math.max(0, Math.min(1, Number(stop.pos) || 0));
+      if (!stop.id) stop.id = createGradientStopId();
+      stop.pos = Math.max(0, Math.min(1, Number(stop.pos)));
     });
     gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
-    var minGap = 0.025;
-    for (var i = 1; i < gradient.stops.length; i++) {
-      gradient.stops[i].pos = Math.max(gradient.stops[i].pos, gradient.stops[i - 1].pos + minGap);
+
+    // Afasta posições exatamente duplicadas sem impor uma quantidade máxima de cores.
+    var count = gradient.stops.length;
+    var minGap = count > 1 ? Math.min(0.001, 0.9 / (count - 1)) : 0;
+    for (var i = 1; i < count; i++) {
+      gradient.stops[i].pos = Math.max(
+        gradient.stops[i].pos,
+        gradient.stops[i - 1].pos + minGap
+      );
     }
-    var overflow = gradient.stops[gradient.stops.length - 1].pos - 1;
-    if (overflow > 0) {
-      for (var j = 0; j < gradient.stops.length; j++) {
-        gradient.stops[j].pos = Math.max(0, gradient.stops[j].pos - overflow);
+    if (count > 1 && gradient.stops[count - 1].pos > 1) {
+      gradient.stops[count - 1].pos = 1;
+      for (var j = count - 2; j >= 0; j--) {
+        gradient.stops[j].pos = Math.min(
+          gradient.stops[j].pos,
+          gradient.stops[j + 1].pos - minGap
+        );
       }
     }
+    gradient.stops.forEach(function (stop) {
+      stop.pos = Math.max(0, Math.min(1, stop.pos));
+    });
+  }
+
+  function getGradientStopById(gradient, id) {
+    if (!gradient || !Array.isArray(gradient.stops)) return null;
+    for (var i = 0; i < gradient.stops.length; i++) {
+      if (gradient.stops[i].id === id) return gradient.stops[i];
+    }
+    return null;
   }
 
   function updateGradientMapVisuals(gradient) {
     var spectrum = document.getElementById('gradMapSpectrum');
     if (spectrum) spectrum.style.background = gradientCssBackground(gradient);
+
     var handles = document.getElementById('gradMapHandles');
-    if (!handles) return;
+    if (handles) {
+      Array.prototype.forEach.call(handles.querySelectorAll('[data-grad-id]'), function (marker) {
+        var stop = getGradientStopById(gradient, marker.getAttribute('data-grad-id'));
+        if (!stop) return;
+        marker.style.left = (stop.pos * 100) + '%';
+        marker.setAttribute('aria-valuenow', String((stop.pos * 100).toFixed(1)));
+        marker.setAttribute('aria-label', 'Ponto de cor em ' + (stop.pos * 100).toFixed(1) + '%');
+        marker.classList.toggle('selected', stop.id === gradientSelectedStopId);
+        marker.title = (stop.pos * 100).toFixed(1) + '%';
+        var dot = marker.querySelector('.gradient-map-handle-color');
+        if (dot) dot.style.background = stop.color;
+      });
+    }
 
-    Array.prototype.forEach.call(handles.querySelectorAll('[data-grad-index]'), function (marker) {
-      var index = Number(marker.getAttribute('data-grad-index'));
-      var stop = gradient.stops[index];
-      if (!stop) return;
-      marker.style.left = (stop.pos * 100) + '%';
-      marker.setAttribute('aria-valuenow', String(Math.round(stop.pos * 100 + 0.000001)));
-      marker.setAttribute('aria-label', 'Cor ' + (index + 1) + ', ' + Math.round(stop.pos * 100 + 0.000001) + ' por cento');
-      marker.title = 'Cor ' + (index + 1) + ' · ' + Math.round(stop.pos * 100 + 0.000001) + '%';
-      var dot = marker.querySelector('.gradient-map-handle-color');
-      if (dot) dot.style.background = stop.color;
-    });
-
-    Array.prototype.forEach.call(document.querySelectorAll('[data-grad-position]'), function (output) {
-      var stop = gradient.stops[Number(output.getAttribute('data-grad-position'))];
-      if (stop) output.textContent = Math.round(stop.pos * 100 + 0.000001) + '%';
-    });
+    var selected = getGradientStopById(gradient, gradientSelectedStopId);
+    if (selected) {
+      document.getElementById('gradSelectedName').textContent =
+        'Ponto ' + (gradient.stops.indexOf(selected) + 1) + ' selecionado';
+      document.getElementById('gradSelectedPositionLabel').textContent =
+        (selected.pos * 100).toFixed(1) + '%';
+      document.getElementById('gradSelectedColor').value = selected.color;
+      document.getElementById('gradSelectedPosition').value = (selected.pos * 100).toFixed(1);
+      document.getElementById('btnDeleteGradStop').disabled = gradient.stops.length <= 2;
+    }
   }
 
-  function setGradientStopPosition(gradient, index, clientX) {
-    var track = document.getElementById('gradMapTrack');
-    if (!track || !gradient.stops[index]) return;
-    var rect = track.getBoundingClientRect();
-    if (!rect.width) return;
-
-    var requested = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    var minGap = 0.035;
-    var min = index === 0 ? 0 : gradient.stops[index - 1].pos + minGap;
-    var max = index === gradient.stops.length - 1 ? 1 : gradient.stops[index + 1].pos - minGap;
-    var nextPosition = Math.round(Math.max(min, Math.min(max, requested)) * 1000) / 1000;
-    if (nextPosition === gradient.stops[index].pos) return;
-
-    gradient.stops[index].pos = nextPosition;
+  function selectGradientStop(stopId) {
+    var gradient = currentNail().gradient;
+    normalizeGradientStops(gradient);
+    var stop = getGradientStopById(gradient, stopId);
+    if (!stop) return;
+    gradientSelectedStopId = stop.id;
     updateGradientMapVisuals(gradient);
-    applyCurrentGradient(false);
+  }
+
+  function placeGradientStop(gradient, stop, requested) {
+    if (!gradient || !stop) return false;
+    var oldPosition = stop.pos;
+    var direction = requested >= oldPosition ? 1 : -1;
+    var minGap = Math.min(0.001, 0.9 / Math.max(1, gradient.stops.length - 1));
+    var candidate = Math.max(0, Math.min(1, requested));
+    var others = gradient.stops.filter(function (item) { return item !== stop; });
+
+    // A cor arrastada atravessa outras cores livremente; só evita duas alças no mesmo pixel.
+    for (var attempt = 0; attempt < others.length + 2; attempt++) {
+      var collision = null;
+      var closest = Infinity;
+      others.forEach(function (other) {
+        var distance = Math.abs(other.pos - candidate);
+        if (distance < minGap - 0.0000001 && distance < closest) {
+          closest = distance;
+          collision = other;
+        }
+      });
+      if (!collision) break;
+
+      var next = collision.pos + direction * minGap;
+      if (next < 0 || next > 1) next = collision.pos - direction * minGap;
+      if (next < 0 || next > 1) break;
+      candidate = next;
+    }
+
+    candidate = Math.max(0, Math.min(1, candidate));
+    if (Math.abs(candidate - oldPosition) < 0.0000001) return false;
+    stop.pos = candidate;
+    gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
+    return true;
+  }
+
+  function setGradientStopPosition(gradient, stop, clientX) {
+    var track = document.getElementById('gradMapTrack');
+    if (!track || !stop) return false;
+    var rect = track.getBoundingClientRect();
+    if (!rect.width) return false;
+    var requested = (clientX - rect.left) / rect.width;
+    var changed = placeGradientStop(gradient, stop, requested);
+    if (changed) {
+      updateGradientMapVisuals(gradient);
+      applyCurrentGradient(false);
+    }
+    return changed;
+  }
+
+  function interpolateGradientColor(a, b, amount) {
+    function toRgb(hex) {
+      var value = String(hex || '#000000').replace('#', '');
+      if (value.length === 3) value = value.split('').map(function (c) { return c + c; }).join('');
+      var number = parseInt(value, 16);
+      return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+    }
+    var ca = toRgb(a);
+    var cb = toRgb(b);
+    var rgb = ca.map(function (value, index) {
+      return Math.round(value + (cb[index] - value) * amount);
+    });
+    return '#' + rgb.map(function (value) {
+      return value.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  function sampleGradientColor(gradient, position) {
+    var stops = gradient.stops.slice().sort(function (a, b) { return a.pos - b.pos; });
+    if (position <= stops[0].pos) return stops[0].color;
+    if (position >= stops[stops.length - 1].pos) return stops[stops.length - 1].color;
+    for (var i = 0; i < stops.length - 1; i++) {
+      var left = stops[i];
+      var right = stops[i + 1];
+      if (position >= left.pos && position <= right.pos) {
+        var span = right.pos - left.pos;
+        var amount = span > 0 ? (position - left.pos) / span : 0;
+        return interpolateGradientColor(left.color, right.color, amount);
+      }
+    }
+    return stops[stops.length - 1].color;
+  }
+
+  function addGradientStopAt(gradient, requestedPosition) {
+    normalizeGradientStops(gradient);
+    var position = Math.max(0, Math.min(1, requestedPosition));
+    var color = sampleGradientColor(gradient, position);
+    var stop = { id: createGradientStopId(), color: color, pos: position };
+    if (!placeGradientStop(gradient, stop, position)) {
+      // Inserção nova: procura a posição livre mais próxima em qualquer direção.
+      var gap = Math.min(0.001, 0.9 / Math.max(1, gradient.stops.length));
+      var found = false;
+      for (var step = 1; step <= gradient.stops.length + 2 && !found; step++) {
+        var delta = step * gap;
+        var candidates = [position + delta, position - delta];
+        for (var c = 0; c < candidates.length; c++) {
+          if (candidates[c] < 0 || candidates[c] > 1) continue;
+          if (gradient.stops.every(function (item) {
+            return Math.abs(item.pos - candidates[c]) >= gap - 0.0000001;
+          })) {
+            stop.pos = candidates[c];
+            found = true;
+            break;
+          }
+        }
+      }
+      if (!found) return null;
+    }
+    gradient.stops.push(stop);
+    gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
+    return stop;
   }
 
   function addBalancedGradientStop() {
     var gradient = currentNail().gradient;
     normalizeGradientStops(gradient);
-    var stops = gradient.stops;
-    if (stops.length >= 5) return false;
-
-    var bestIndex = -1;
-    var bestGap = 0;
-    for (var i = 0; i < stops.length - 1; i++) {
-      var gap = stops[i + 1].pos - stops[i].pos;
+    var anchors = [{ pos: 0 }].concat(gradient.stops).concat([{ pos: 1 }]);
+    var bestGap = -1;
+    var bestPosition = 0.5;
+    for (var i = 0; i < anchors.length - 1; i++) {
+      var gap = anchors[i + 1].pos - anchors[i].pos;
       if (gap > bestGap) {
         bestGap = gap;
-        bestIndex = i;
+        bestPosition = (anchors[i].pos + anchors[i + 1].pos) / 2;
       }
     }
-    if (bestIndex < 0 || bestGap < 0.07) return false;
+    if (bestGap <= 0.001) return null;
 
-    var left = stops[bestIndex];
-    var right = stops[bestIndex + 1];
-    var position = Math.round(((left.pos + right.pos) / 2) * 1000) / 1000;
-    var color = interpolateGradientColor(left.color, right.color, 0.5);
     NG.State.pushHistory();
-    stops.splice(bestIndex + 1, 0, { color: color, pos: position });
-    return true;
+    return addGradientStopAt(gradient, bestPosition);
+  }
+
+  function setSelectedGradientPosition(value) {
+    var gradient = currentNail().gradient;
+    var stop = getGradientStopById(gradient, gradientSelectedStopId);
+    var percentage = Number(value);
+    if (!stop || !Number.isFinite(percentage)) return;
+    NG.State.pushHistory();
+    if (placeGradientStop(gradient, stop, percentage / 100)) {
+      updateGradientMapVisuals(gradient);
+      applyCurrentGradient(false);
+      renderGradientTab();
+    }
+  }
+
+  function deleteSelectedGradientStop() {
+    var gradient = currentNail().gradient;
+    if (gradient.stops.length <= 2) return;
+    var index = gradient.stops.findIndex(function (stop) { return stop.id === gradientSelectedStopId; });
+    if (index < 0) return;
+    NG.State.pushHistory();
+    gradient.stops.splice(index, 1);
+    var next = gradient.stops[Math.max(0, index - 1)] || gradient.stops[0];
+    gradientSelectedStopId = next.id;
+    applyCurrentGradient(false);
+    renderGradientTab();
+    NG.Audio.pop();
   }
 
   function applyGradientToTargets(sourceGradient) {
+    var copy = NG.State.cloneData(sourceGradient);
     NG.State.pushHistory();
     getTargetIndices('chkGradAll').forEach(function (idx) {
       var target = NG.State.data.nails[idx];
       target.baseType = 'gradient';
-      target.gradient = NG.State.cloneData(sourceGradient);
+      target.gradient = NG.State.cloneData(copy);
       NG.State.markNailDirty(idx);
     });
     NG.Audio.magic();
@@ -574,115 +732,96 @@
 
   function renderGradientTab() {
     var nail = currentNail();
-    var grad = nail.gradient;
-    if (!grad || !Array.isArray(grad.stops) || grad.stops.length < 2) {
+    var gradient = nail.gradient;
+    if (!gradient || !Array.isArray(gradient.stops) || gradient.stops.length < 2) {
       nail.gradient = {
         type: 'linear-v',
-        stops: [{ color: '#ff85c0', pos: 0 }, { color: '#93c5fd', pos: 1 }]
+        stops: [
+          { color: '#ff85c0', pos: 0 },
+          { color: '#fde047', pos: 0.5 },
+          { color: '#60a5fa', pos: 1 }
+        ]
       };
-      grad = nail.gradient;
+      gradient = nail.gradient;
     }
-    normalizeGradientStops(grad);
-    document.getElementById('gradCountLabel').textContent = grad.stops.length + ' / 5';
-    document.getElementById('btnAddGradStop').disabled = grad.stops.length >= 5;
-    renderGradientPreviews(grad);
+    normalizeGradientStops(gradient);
+    if (!getGradientStopById(gradient, gradientSelectedStopId)) {
+      gradientSelectedStopId = gradient.stops[0].id;
+    }
+
+    document.getElementById('gradCountLabel').textContent =
+      gradient.stops.length + (gradient.stops.length === 1 ? ' cor' : ' cores');
+    document.getElementById('btnAddGradStop').disabled = false;
+    document.getElementById('btnDeleteGradStop').disabled = gradient.stops.length <= 2;
+    renderGradientPreviews(gradient);
 
     var mapHandles = document.getElementById('gradMapHandles');
     mapHandles.innerHTML = '';
-    var colorList = document.getElementById('gradColorsList');
-    colorList.innerHTML = '';
-
-    grad.stops.forEach(function (stop, index) {
+    gradient.stops.forEach(function (stop, index) {
       var marker = document.createElement('button');
       marker.type = 'button';
       marker.className = 'gradient-map-handle';
-      marker.setAttribute('data-grad-index', String(index));
+      marker.setAttribute('data-grad-id', stop.id);
       marker.style.left = (stop.pos * 100) + '%';
       marker.setAttribute('aria-valuemin', '0');
       marker.setAttribute('aria-valuemax', '100');
-      marker.setAttribute('aria-valuenow', String(Math.round(stop.pos * 100 + 0.000001)));
-      marker.setAttribute('aria-label', 'Cor ' + (index + 1) + ', ' + Math.round(stop.pos * 100 + 0.000001) + ' por cento');
-      marker.title = 'Cor ' + (index + 1) + ' · ' + Math.round(stop.pos * 100 + 0.000001) + '%';
+      marker.setAttribute('aria-valuenow', (stop.pos * 100).toFixed(1));
+      marker.setAttribute('aria-label', 'Ponto ' + (index + 1) + ', ' + (stop.pos * 100).toFixed(1) + '%');
 
-      var markerColor = document.createElement('span');
-      markerColor.className = 'gradient-map-handle-color';
-      markerColor.style.background = stop.color;
-      marker.appendChild(markerColor);
+      var colorDot = document.createElement('span');
+      colorDot.className = 'gradient-map-handle-color';
+      colorDot.style.background = stop.color;
+      marker.appendChild(colorDot);
 
       marker.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
-        NG.State.pushHistory();
-        syncUndoRedoButtons();
+        selectGradientStop(stop.id);
         marker.setPointerCapture(ev.pointerId);
         marker.dataset.dragging = 'true';
+        marker.dataset.moved = 'false';
+        marker.dataset.startX = String(ev.clientX);
       });
       marker.addEventListener('pointermove', function (ev) {
         if (marker.dataset.dragging !== 'true') return;
-        setGradientStopPosition(grad, index, ev.clientX);
+        if (marker.dataset.moved !== 'true' &&
+            Math.abs(ev.clientX - Number(marker.dataset.startX)) > 1) {
+          NG.State.pushHistory();
+          marker.dataset.moved = 'true';
+        }
+        if (marker.dataset.moved === 'true') {
+          setGradientStopPosition(gradient, stop, ev.clientX);
+        }
       });
-      function finishGradientDrag() {
+      function finishDrag() {
+        var changed = marker.dataset.moved === 'true';
         marker.dataset.dragging = 'false';
+        if (changed) {
+          normalizeGradientStops(gradient);
+          renderGradientTab();
+        }
       }
-      marker.addEventListener('pointerup', finishGradientDrag);
-      marker.addEventListener('pointercancel', finishGradientDrag);
-      marker.addEventListener('lostpointercapture', finishGradientDrag);
+      marker.addEventListener('pointerup', finishDrag);
+      marker.addEventListener('pointercancel', finishDrag);
+      marker.addEventListener('lostpointercapture', finishDrag);
+      marker.addEventListener('click', function () {
+        selectGradientStop(stop.id);
+      });
+      marker.addEventListener('keydown', function (ev) {
+        var delta = ev.shiftKey ? 5 : 1;
+        var next = stop.pos * 100;
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') next -= delta;
+        else if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') next += delta;
+        else return;
+        ev.preventDefault();
+        selectGradientStop(stop.id);
+        setSelectedGradientPosition(Math.max(0, Math.min(100, next)));
+      });
       mapHandles.appendChild(marker);
-
-      var row = document.createElement('div');
-      row.className = 'gradient-color-row';
-
-      var number = document.createElement('span');
-      number.className = 'gradient-color-number';
-      number.textContent = String(index + 1).padStart(2, '0');
-
-      var color = document.createElement('input');
-      color.type = 'color';
-      color.className = 'gradient-stop-color';
-      color.value = stop.color;
-      color.setAttribute('aria-label', 'Escolher a Cor ' + (index + 1));
-      wireHistoryTransaction(color, 'gradient-color-' + index);
-      color.addEventListener('input', function () {
-        stop.color = color.value;
-        applyCurrentGradient(false);
-      });
-
-      var colorName = document.createElement('span');
-      colorName.className = 'gradient-color-name';
-      colorName.textContent = 'Cor ' + (index + 1);
-
-      var positionLabel = document.createElement('output');
-      positionLabel.className = 'gradient-color-position';
-      positionLabel.setAttribute('data-grad-position', String(index));
-      positionLabel.textContent = Math.round(stop.pos * 100 + 0.000001) + '%';
-
-      var deleteButton = document.createElement('button');
-      deleteButton.type = 'button';
-      deleteButton.className = 'gradient-stop-delete';
-      deleteButton.textContent = '×';
-      deleteButton.disabled = grad.stops.length <= 2;
-      deleteButton.title = 'Remover Cor ' + (index + 1);
-      deleteButton.setAttribute('aria-label', 'Remover Cor ' + (index + 1));
-      deleteButton.addEventListener('click', function () {
-        if (grad.stops.length <= 2) return;
-        NG.State.pushHistory();
-        grad.stops.splice(index, 1);
-        applyCurrentGradient(false);
-        renderGradientTab();
-        NG.Audio.pop();
-      });
-
-      row.appendChild(number);
-      row.appendChild(color);
-      row.appendChild(colorName);
-      row.appendChild(positionLabel);
-      row.appendChild(deleteButton);
-      colorList.appendChild(row);
     });
 
-    updateGradientMapVisuals(grad);
-
+    updateGradientMapVisuals(gradient);
     document.querySelectorAll('#gradTypeRow [data-gtype]').forEach(function (button) {
-      var selected = button.getAttribute('data-gtype') === grad.type;
+      var selected = button.getAttribute('data-gtype') === gradient.type;
       button.classList.toggle('active', selected);
       button.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
@@ -693,11 +832,9 @@
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'grad-preset-btn';
-
       var chip = document.createElement('div');
       chip.className = 'grad-preset-chip';
       chip.style.background = gradientCssBackground(preset);
-
       var name = document.createElement('span');
       name.textContent = preset.name;
       button.appendChild(chip);
@@ -713,20 +850,21 @@
 
   function applyCurrentGradient(recordHistory) {
     if (recordHistory) NG.State.pushHistory();
-    var sourceGradient = NG.State.cloneData(currentNail().gradient);
+    var activeGradient = currentNail().gradient;
+    normalizeGradientStops(activeGradient);
+    var sourceGradient = NG.State.cloneData(activeGradient);
 
     getTargetIndices('chkGradAll').forEach(function (idx) {
       var nail = NG.State.data.nails[idx];
       nail.baseType = 'gradient';
-      // Preserva o objeto em edição para manter as referências dos marcadores e seletores.
       if (idx !== NG.State.data.selectedFinger) {
         nail.gradient = NG.State.cloneData(sourceGradient);
       }
       NG.State.markNailDirty(idx);
     });
 
-    updateGradientMapVisuals(sourceGradient);
-    renderGradientPreviews(sourceGradient);
+    updateGradientMapVisuals(activeGradient);
+    renderGradientPreviews(activeGradient);
     syncUndoRedoButtons();
   }
 
@@ -1474,19 +1612,82 @@
 
     // Aba Degradê
     document.getElementById('btnAddGradStop').addEventListener('click', function () {
-      if (currentNail().gradient.stops.length >= 5) return;
-      if (!addBalancedGradientStop()) return;
+      var gradient = currentNail().gradient;
+      NG.State.pushHistory();
+      var stop = addBalancedGradientStop();
+      if (!stop) {
+        NG.Audio.pop();
+        showToast('Não há espaço livre suficiente entre os pontos para inserir outra cor.');
+        return;
+      }
+      gradientSelectedStopId = stop.id;
       applyCurrentGradient(false);
       renderGradientTab();
       NG.Audio.pop();
     });
 
+    document.getElementById('gradMapTrack').addEventListener('click', function (ev) {
+      if (ev.target.closest('.gradient-map-handle')) return;
+      var rect = this.getBoundingClientRect();
+      if (!rect.width) return;
+      var position = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      NG.State.pushHistory();
+      var stop = addGradientStopAt(currentNail().gradient, position);
+      if (!stop) {
+        NG.Audio.pop();
+        showToast('Não há espaço livre neste trecho do mapa.');
+        return;
+      }
+      gradientSelectedStopId = stop.id;
+      applyCurrentGradient(false);
+      renderGradientTab();
+      NG.Audio.pop();
+    });
+
+    document.getElementById('gradSelectedColor').addEventListener('input', function (ev) {
+      var stop = getGradientStopById(currentNail().gradient, gradientSelectedStopId);
+      if (!stop) return;
+      if (!historyTransactions['gradient-selected-color']) {
+        NG.State.pushHistory();
+        historyTransactions['gradient-selected-color'] = true;
+      }
+      stop.color = ev.target.value;
+      applyCurrentGradient(false);
+      updateGradientMapVisuals(currentNail().gradient);
+    });
+    document.getElementById('gradSelectedColor').addEventListener('change', function () {
+      historyTransactions['gradient-selected-color'] = false;
+    });
+
+    document.getElementById('gradSelectedPosition').addEventListener('input', function (ev) {
+      var value = Number(ev.target.value);
+      if (!Number.isFinite(value)) return;
+      if (!historyTransactions['gradient-selected-position']) {
+        NG.State.pushHistory();
+        historyTransactions['gradient-selected-position'] = true;
+      }
+      var gradient = currentNail().gradient;
+      var stop = getGradientStopById(gradient, gradientSelectedStopId);
+      if (!stop) return;
+      if (placeGradientStop(gradient, stop, Math.max(0, Math.min(100, value)) / 100)) {
+        applyCurrentGradient(false);
+        updateGradientMapVisuals(gradient);
+      }
+    });
+    document.getElementById('gradSelectedPosition').addEventListener('change', function () {
+      historyTransactions['gradient-selected-position'] = false;
+      renderGradientTab();
+    });
+
+    document.getElementById('btnDeleteGradStop').addEventListener('click', deleteSelectedGradientStop);
+
     document.getElementById('btnInvertGrad').addEventListener('click', function () {
       NG.State.pushHistory();
       var gradient = currentNail().gradient;
-      gradient.stops.reverse().forEach(function (stop) {
-        stop.pos = Math.round((1 - stop.pos) * 1000) / 1000;
+      gradient.stops.forEach(function (stop) {
+        stop.pos = 1 - stop.pos;
       });
+      gradient.stops.sort(function (a, b) { return a.pos - b.pos; });
       applyCurrentGradient(false);
       renderGradientTab();
       NG.Audio.pop();
