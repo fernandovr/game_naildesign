@@ -264,7 +264,7 @@
             <div class="pane-header gradient-pane-header">
               <div>
                 <h3>Meu Degradê</h3>
-                <span class="gradient-live-hint">Monte a faixa de cores e arraste os marcadores.</span>
+                <span class="gradient-live-hint">Crie sua própria mistura, ponto por ponto.</span>
               </div>
               <label class="toggle-chip gradient-all-toggle">
                 <input type="checkbox" id="chkGradAll">
@@ -281,11 +281,8 @@
                 <canvas id="gradNailPreview" width="150" height="190" aria-label="Visualização do degradê aplicado em uma unha"></canvas>
                 <div class="gradient-preview-details">
                   <strong id="gradPreviewName">Seu degradê</strong>
-                  <span id="gradPreviewDescription">Arraste os marcadores para dividir as cores.</span>
-                  <div class="grad-preview-box">
-                    <div class="grad-preview-bar" id="gradPreviewBar"></div>
-                  </div>
-                  <small>Mapa horizontal das cores</small>
+                  <span id="gradPreviewDescription">Ajuste os pontos e veja o resultado.</span>
+                  <small>Prévia atualizada em tempo real</small>
                 </div>
               </div>
             </section>
@@ -293,23 +290,46 @@
             <section class="gradient-editor-section gradient-map-editor">
               <div class="gradient-section-heading">
                 <div>
-                  <span class="gradient-step">01 · MAPA DE CORES</span>
-                  <h4>Organize a mistura</h4>
+                  <span class="gradient-step">01 · EDITOR DE CORES</span>
+                  <h4>Mapa do degradê</h4>
                 </div>
-                <span class="gradient-stop-count" id="gradCountLabel">3 / 5</span>
+                <span class="gradient-stop-count" id="gradCountLabel">3 cores</span>
               </div>
-              <p class="gradient-map-instructions">Arraste cada bolinha na faixa. As cores não trocam de lugar nem se cruzam.</p>
+              <p class="gradient-map-instructions">Clique na faixa para adicionar uma cor. Arraste os marcadores para mudar a posição e a ordem.</p>
               <div class="gradient-map-track" id="gradMapTrack" role="group" aria-label="Mapa horizontal do degradê">
                 <div class="gradient-map-spectrum" id="gradMapSpectrum"></div>
                 <div class="gradient-map-handles" id="gradMapHandles"></div>
               </div>
-              <div class="gradient-colors-list" id="gradColorsList"></div>
+              <div class="gradient-map-scale" aria-hidden="true">
+                <span>0%</span><span>50%</span><span>100%</span>
+              </div>
+
+              <div class="gradient-stop-inspector" id="gradStopInspector">
+                <div class="gradient-inspector-heading">
+                  <strong id="gradSelectedName">Cor 1 selecionada</strong>
+                  <span id="gradSelectedPositionLabel">0%</span>
+                </div>
+                <div class="gradient-inspector-controls">
+                  <label class="gradient-inspector-color">
+                    <span>Cor</span>
+                    <input type="color" id="gradSelectedColor" value="#ff85c0" aria-label="Cor selecionada">
+                  </label>
+                  <label class="gradient-inspector-position">
+                    <span>Posição (%)</span>
+                    <input type="number" id="gradSelectedPosition" min="0" max="100" step="0.1" value="0" inputmode="decimal">
+                  </label>
+                  <button type="button" id="btnDeleteGradStop" class="gradient-delete-selected" title="Remover o ponto selecionado">
+                    Remover ponto
+                  </button>
+                </div>
+              </div>
+
               <div class="gradient-add-row">
                 <button type="button" id="btnAddGradStop" class="gradient-add-btn">
-                  <span>＋</span> Adicionar cor
+                  <span>＋</span> Adicionar ponto
                 </button>
-                <button type="button" id="btnInvertGrad" class="gradient-invert-btn" title="Inverter a ordem das cores">
-                  ⇄ Inverter cores
+                <button type="button" id="btnInvertGrad" class="gradient-invert-btn" title="Inverter a sequência do degradê">
+                  ⇄ Inverter
                 </button>
               </div>
             </section>
@@ -318,10 +338,10 @@
               <div class="gradient-section-heading">
                 <div>
                   <span class="gradient-step">02 · DIREÇÃO NA UNHA</span>
-                  <h4>Como o degradê aparece?</h4>
+                  <h4>Orientação da mistura</h4>
                 </div>
               </div>
-              <p class="gradient-map-instructions">A direção muda somente a prévia da unha e o resultado aplicado. O mapa de cores continua horizontal.</p>
+              <p class="gradient-map-instructions">A orientação altera apenas a unha. O mapa de cores permanece horizontal.</p>
               <div class="gradient-direction-grid" id="gradTypeRow" role="group" aria-label="Direção do degradê na unha">
                 <button type="button" class="gradient-direction-btn" data-gtype="linear-v" aria-pressed="false">
                   <span class="gradient-direction-icon direction-vertical">↕</span>
