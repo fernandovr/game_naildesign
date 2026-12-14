@@ -811,24 +811,26 @@
     // 1. Silhueta única unificada da mão fechada (sem bola vazia atrás dos dedos!)
     function traceUnifiedHandSilhouette() {
       ctx.beginPath();
-      // Antebraço e punho esquerdo levemente inclinado
-      ctx.moveTo(-112, 276);
-      ctx.bezierCurveTo(-100, 218, -94, 188, -98, 162);
-      // Volume muscular externo da eminência tenar
-      ctx.bezierCurveTo(-152, 128, -184, 74, -180, 14);
-      // Entra atrás da base superior do polegar -> ponte côncava purlicue (recorte anatômico real!)
-      ctx.bezierCurveTo(-168, -16, -138, -22, -112, -32);
-      // Dorso inclinado subindo diretamente até a articulação do Indicador
-      ctx.bezierCurveTo(-76, -66, -30, -108, 22, -134);
-      ctx.quadraticCurveTo(50, -146, g1.kBack.x, g1.kBack.y);
-      // Arco externo do Indicador -> Médio -> Anelar -> Mindinho formando a borda direita
+      // Punho: entra na palma com uma transição gradual, sem formar um bloco retangular.
+      ctx.moveTo(-96, 276);
+      ctx.bezierCurveTo(-91, 238, -87, 204, -94, 176);
+      // Monte tenar: curva larga e contínua que dá volume à base do polegar.
+      ctx.bezierCurveTo(-119, 157, -143, 130, -157, 98);
+      ctx.bezierCurveTo(-171, 66, -170, 34, -154, 8);
+      // Encaixe entre o polegar e a palma, com uma concavidade mais rasa e natural.
+      ctx.bezierCurveTo(-140, -12, -116, -25, -91, -39);
+      // Dorso da mão: uma rampa suave até a base do indicador.
+      ctx.bezierCurveTo(-68, -55, -47, -76, -23, -94);
+      ctx.bezierCurveTo(5, -113, 31, -126, 53, -130);
+      ctx.quadraticCurveTo(69, -135, g1.kBack.x, g1.kBack.y);
+      // A borda superior acompanha os quatro nós sem alterar a geometria dos dedos.
       ctx.bezierCurveTo(g1.kBack.x + 24, g1.kBack.y + 8, g2.kBack.x + 12, g2.kBack.y - 16, g2.kBack.x, g2.kBack.y);
       ctx.bezierCurveTo(g2.kBack.x + 22, g2.kBack.y + 10, g3.kBack.x + 12, g3.kBack.y - 16, g3.kBack.x, g3.kBack.y);
       ctx.bezierCurveTo(g3.kBack.x + 20, g3.kBack.y + 12, g4.kBack.x + 10, g4.kBack.y - 14, g4.kBack.x, g4.kBack.y);
-      // Borda hipotenar externa descendo do nó do Mindinho até o punho direito
-      ctx.bezierCurveTo(g4.kBack.x + 16, g4.kBack.y + 24, 122, 108, 92, 152);
-      ctx.bezierCurveTo(68, 184, 48, 202, 38, 224);
-      ctx.lineTo(22, 276);
+      // Lado do mindinho e descida gradual até o punho.
+      ctx.bezierCurveTo(g4.kBack.x + 19, g4.kBack.y + 25, 143, 78, 126, 116);
+      ctx.bezierCurveTo(111, 148, 87, 171, 68, 193);
+      ctx.bezierCurveTo(50, 214, 37, 240, 25, 276);
       ctx.closePath();
     }
 
@@ -842,77 +844,90 @@
 
     // Preenchimento base da mão unificada
     traceUnifiedHandSilhouette();
-    var handGrad = ctx.createRadialGradient(-36, 42, 16, 0, 20, 235);
+    var handGrad = ctx.createLinearGradient(-150, -112, 126, 252);
     handGrad.addColorStop(0, skin.highlight);
-    handGrad.addColorStop(0.56, skin.base);
+    handGrad.addColorStop(0.42, skin.base);
+    handGrad.addColorStop(0.82, skin.base);
     handGrad.addColorStop(1, skin.shadow);
     ctx.fillStyle = handGrad;
     ctx.fill();
 
-    // Cel-shading profundo da palma (recortado dentro da silhueta única)
+    // Volume da palma: luz ampla e sombras leves, sem a cavidade escura que pesava
+    // visualmente sobre o centro da mão.
     ctx.save();
     traceUnifiedHandSilhouette();
     ctx.clip();
 
-    // Sombra côncava profunda da cova central da palma (como em female-hand...jpg)
-    ctx.fillStyle = skin.shadow;
-    ctx.globalAlpha = 0.68;
-    ctx.beginPath();
-    ctx.moveTo(-78, 8);
-    ctx.bezierCurveTo(-48, -46, 10, -72, 68, -28);
-    ctx.bezierCurveTo(96, 22, 74, 114, 18, 146);
-    ctx.bezierCurveTo(-46, 174, -84, 104, -78, 8);
-    ctx.closePath();
-    ctx.fill();
-
-    // Núcleo mais escuro sob as pontas dos dedos dobrados (oclusão)
+    // Sombra muito suave sob os dedos dobrados: ajuda a separar os planos da mão.
     ctx.fillStyle = skin.deepShadow;
-    ctx.globalAlpha = 0.34;
+    ctx.globalAlpha = 0.13;
     ctx.beginPath();
-    ctx.ellipse(-18, 42, 54, 64, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(5, 2, 105, 47, -0.12, 0, Math.PI * 2);
     ctx.fill();
 
-    // Sombra lateral direita na borda hipotenar e pulso direito
+    // Sombra lateral na borda do mindinho, mantendo o volume sem criar uma faixa dura.
+    ctx.fillStyle = skin.shadow;
+    ctx.globalAlpha = 0.16;
     ctx.beginPath();
-    ctx.moveTo(88, 68);
-    ctx.bezierCurveTo(136, 106, 106, 168, 42, 218);
-    ctx.lineTo(24, 285);
-    ctx.lineTo(-8, 285);
-    ctx.bezierCurveTo(14, 202, 46, 128, 88, 68);
-    ctx.closePath();
+    ctx.ellipse(99, 115, 27, 86, 0.38, 0, Math.PI * 2);
     ctx.fill();
 
-    // Brilho muscular suave na eminência tenar e na base da palma
+    // Luz macia no centro da palma.
     ctx.fillStyle = skin.highlight;
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.30;
     ctx.beginPath();
-    ctx.ellipse(-108, 96, 36, 56, -0.22, 0, Math.PI * 2);
+    ctx.ellipse(-35, 69, 66, 92, -0.18, 0, Math.PI * 2);
     ctx.fill();
+
+    // Volume acolchoado da eminência tenar (base do polegar).
+    ctx.fillStyle = skin.highlight;
+    ctx.globalAlpha = 0.24;
+    ctx.beginPath();
+    ctx.ellipse(-112, 83, 31, 58, -0.28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Transição sutil junto ao punho.
+    var wristShade = ctx.createLinearGradient(0, 178, 0, 276);
+    wristShade.addColorStop(0, 'rgba(0,0,0,0)');
+    wristShade.addColorStop(1, skin.shadow);
+    ctx.fillStyle = wristShade;
+    ctx.globalAlpha = 0.12;
+    ctx.fillRect(-108, 172, 150, 112);
     ctx.restore();
 
-    // Linhas anatômicas da palma (linha da vida, linha do coração e dobra do punho)
+    // Pregas palmares delicadas: poucas linhas, finas e discretas.
     ctx.save();
     ctx.strokeStyle = skin.line;
-    ctx.globalAlpha = 0.48;
-    ctx.lineWidth = 2.1;
+    ctx.globalAlpha = 0.25;
+    ctx.lineWidth = 1.55;
     ctx.lineCap = 'round';
-    // Linha da vida contornando a eminência tenar
+
+    // Linha tenar acompanha a curva natural da base do polegar.
     ctx.beginPath();
-    ctx.moveTo(-88, 12);
-    ctx.bezierCurveTo(-56, 58, -50, 112, -56, 158);
-    // Linha palmar sob os dedos dobrados
-    ctx.moveTo(-26, 124);
-    ctx.quadraticCurveTo(22, 106, 62, 128);
-    // Dobra sutil do punho
-    ctx.moveTo(-76, 196);
-    ctx.quadraticCurveTo(-24, 212, 20, 200);
+    ctx.moveTo(-105, 14);
+    ctx.bezierCurveTo(-80, 39, -70, 77, -75, 118);
+    ctx.stroke();
+
+    // Prega transversal curta, abaixo dos dedos dobrados.
+    ctx.beginPath();
+    ctx.moveTo(-48, 112);
+    ctx.bezierCurveTo(-16, 99, 26, 99, 58, 115);
+    ctx.stroke();
+
+    // Duas dobras discretas no início do punho.
+    ctx.globalAlpha = 0.18;
+    ctx.beginPath();
+    ctx.moveTo(-77, 201);
+    ctx.quadraticCurveTo(-28, 214, 18, 199);
+    ctx.moveTo(-73, 211);
+    ctx.quadraticCurveTo(-27, 222, 14, 210);
     ctx.stroke();
     ctx.restore();
 
-    // Contorno externo principal da mão unificada
+    // Contorno externo limpo e uniforme da mão.
     traceUnifiedHandSilhouette();
     ctx.strokeStyle = skin.line;
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 3.0;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -956,7 +971,7 @@
     ctx.translate(3, 10);
     traceAttachedThumbFill();
     ctx.fillStyle = skin.deepShadow;
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.17;
     ctx.fill();
     ctx.restore();
 
@@ -972,9 +987,9 @@
     traceAttachedThumbFill();
     ctx.clip();
     ctx.fillStyle = skin.shadow;
-    ctx.globalAlpha = 0.52;
+    ctx.globalAlpha = 0.32;
     ctx.beginPath();
-    ctx.ellipse(-134, 50, 48, 15, 0.08, 0, Math.PI * 2);
+    ctx.ellipse(-134, 50, 43, 12, 0.08, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = skin.blush;
     ctx.globalAlpha = 0.88;
