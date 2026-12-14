@@ -155,41 +155,51 @@
 
       <!-- PAINEL LATERAL DE FERRAMENTAS -->
       <aside class="tools-panel" aria-label="Ferramentas de personalização">
-        <!-- NAVEGAÇÃO DAS FERRAMENTAS: agrupadas sem remover nenhuma opção -->
-        <div class="tools-heading">
-          <div>
-            <span class="eyebrow">SEU KIT CRIATIVO</span>
-            <h2>Ferramentas de criação</h2>
-            <p>Escolha uma ferramenta e transforme suas unhas.</p>
+        <!-- KIT PRINCIPAL: somente as categorias -->
+        <div class="kit-home" id="kitHome">
+          <h2 class="kit-home-title">Meu kit</h2>
+          <div class="tabs-grid kit-grid" id="toolTabs" role="navigation" aria-label="Kit de ferramentas">
+            <button type="button" class="tab-btn kit-card" id="tool-tab-shape" data-tab="shape" aria-controls="tab-shape" aria-label="Formato" title="Formato">
+              <span class="kit-card-icon" aria-hidden="true">💅</span><span class="kit-card-label">Formato</span>
+            </button>
+            <button type="button" class="tab-btn kit-card" id="tool-tab-colors" data-tab="colors" aria-controls="tab-colors" aria-label="Cores" title="Cores">
+              <span class="kit-card-icon" aria-hidden="true">🎨</span><span class="kit-card-label">Cores</span>
+            </button>
+            <button type="button" class="tab-btn kit-card" id="tool-tab-gradient" data-tab="gradient" aria-controls="tab-gradient" aria-label="Degradê" title="Degradê">
+              <span class="kit-card-icon" aria-hidden="true">🌈</span><span class="kit-card-label">Degradê</span>
+            </button>
+            <button type="button" class="tab-btn kit-card" id="tool-tab-french" data-tab="french" aria-controls="tab-french" aria-label="Francesinha" title="Francesinha">
+              <span class="kit-card-icon" aria-hidden="true">✨</span><span class="kit-card-label">Francesinha</span>
+            </button>
+            <button type="button" class="tab-btn kit-card" id="tool-tab-patterns" data-tab="patterns" aria-controls="tab-patterns" aria-label="Estampas" title="Estampas">
+              <span class="kit-card-icon" aria-hidden="true">🐾</span><span class="kit-card-label">Estampas</span>
+            </button>
+            <button type="button" class="tab-btn kit-card" id="tool-tab-brushes" data-tab="brushes" aria-controls="tab-brushes" aria-label="Pincéis" title="Pincéis">
+              <span class="kit-card-icon" aria-hidden="true">🖌️</span><span class="kit-card-label">Pincéis</span>
+            </button>
+            <button type="button" class="tab-btn kit-card" id="tool-tab-stickers" data-tab="stickers" aria-controls="tab-stickers" aria-label="Adesivos" title="Adesivos">
+              <span class="kit-card-icon" aria-hidden="true">💖</span><span class="kit-card-label">Adesivos</span>
+            </button>
+            <button type="button" class="tab-btn kit-card" id="tool-tab-hand" data-tab="hand" aria-controls="tab-hand" aria-label="Mão e fundo" title="Mão e fundo">
+              <span class="kit-card-icon" aria-hidden="true">🖐️</span><span class="kit-card-label">Mão & Fundo</span>
+            </button>
           </div>
-          <span class="tools-count">8 ferramentas</span>
-        </div>
-        <div class="tabs-grid" id="toolTabs" role="tablist" aria-label="Categorias de ferramentas">
-          <section class="tool-category" aria-label="Estilo da unha">
-            <h3 class="tool-category-title">Estilo da unha</h3>
-            <div class="tab-category-grid">
-              <button type="button" class="tab-btn active" id="tool-tab-shape" data-tab="shape" role="tab" aria-controls="tab-shape" aria-selected="true" tabindex="0"><span class="tab-icon" aria-hidden="true">💅</span><span class="tab-label">Formato</span></button>
-              <button type="button" class="tab-btn" id="tool-tab-colors" data-tab="colors" role="tab" aria-controls="tab-colors" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🎨</span><span class="tab-label">Cores</span></button>
-              <button type="button" class="tab-btn" id="tool-tab-gradient" data-tab="gradient" role="tab" aria-controls="tab-gradient" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🌈</span><span class="tab-label">Degradê</span></button>
-              <button type="button" class="tab-btn" id="tool-tab-french" data-tab="french" role="tab" aria-controls="tab-french" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">✨</span><span class="tab-label">Francesinha</span></button>
-            </div>
-          </section>
-          <section class="tool-category" aria-label="Decoração">
-            <h3 class="tool-category-title">Decoração</h3>
-            <div class="tab-category-grid">
-              <button type="button" class="tab-btn" id="tool-tab-patterns" data-tab="patterns" role="tab" aria-controls="tab-patterns" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🐄</span><span class="tab-label">Estampas</span></button>
-              <button type="button" class="tab-btn" id="tool-tab-brushes" data-tab="brushes" role="tab" aria-controls="tab-brushes" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🖌️</span><span class="tab-label">Pincéis</span></button>
-              <button type="button" class="tab-btn" id="tool-tab-stickers" data-tab="stickers" role="tab" aria-controls="tab-stickers" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">💖</span><span class="tab-label">Adesivos</span></button>
-            </div>
-          </section>
-          <section class="tool-category" aria-label="Mão e ambiente">
-            <h3 class="tool-category-title">Mão e ambiente</h3>
-            <div class="tab-category-grid">
-              <button type="button" class="tab-btn" id="tool-tab-hand" data-tab="hand" role="tab" aria-controls="tab-hand" aria-selected="false" tabindex="-1"><span class="tab-icon" aria-hidden="true">🖐️</span><span class="tab-label">Mão & Fundo</span></button>
-            </div>
-          </section>
         </div>
 
+        <!-- PAINEL DA FERRAMENTA: usa toda a área da sidebar -->
+        <section class="tool-view hidden" id="toolView" aria-label="Ferramenta selecionada">
+          <header class="tool-view-header">
+            <button type="button" class="tool-back-btn" id="btnBackToKit" aria-label="Voltar ao kit" title="Voltar">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg>
+            </button>
+            <div class="tool-view-title">
+              <span class="tool-view-icon" id="toolCurrentIcon" aria-hidden="true">💅</span>
+              <h2 id="toolCurrentTitle">Formato</h2>
+            </div>
+            <button type="button" class="tool-help-btn" id="btnToolHelp" aria-label="Ajuda desta ferramenta" title="Ajuda">
+              <span aria-hidden="true">?</span>
+            </button>
+          </header>
         <!-- CONTEÚDO DAS ABAS -->
         <div class="tab-content-wrap">
           <!-- ABA 1: FORMATO & COMPRIMENTO -->
@@ -224,7 +234,7 @@
           </div>
 
           <!-- ABA 2: CORES SÓLIDAS (NEUTRAS, PASTÉIS, VIBRANTES, METÁLICAS) -->
-          <div class="tab-pane" id="tab-colors" role="tabpanel" aria-labelledby="tool-tab-colors">
+          <div class="tab-pane" id="tab-colors" role="tabpanel" aria-labelledby="tool-tab-colors" aria-labelledby="tool-tab-colors">
             <div class="pane-header">
               <h3>Esmaltes & Cores</h3>
               <label class="toggle-chip">
@@ -243,7 +253,7 @@
           </div>
 
           <!-- ABA 3: DEGRADÊ MULTI-COR (2 A 5 CORES) -->
-          <div class="tab-pane" id="tab-gradient" role="tabpanel" aria-labelledby="tool-tab-gradient">
+          <div class="tab-pane" id="tab-gradient" role="tabpanel" aria-labelledby="tool-tab-gradient" aria-labelledby="tool-tab-gradient">
             <div class="pane-header">
               <h3>Criador de Degradê</h3>
               <label class="toggle-chip">
@@ -251,7 +261,7 @@
                 <span>Aplicar em todas</span>
               </label>
             </div>
-            <p class="helper-text">Misture 2 até 5 cores mágicas em cada unha!</p>
+            
 
             <div class="grad-preview-box">
               <div class="grad-preview-bar" id="gradPreviewBar"></div>
@@ -287,7 +297,7 @@
           </div>
 
           <!-- ABA 4: FRANCESINHA -->
-          <div class="tab-pane" id="tab-french" role="tabpanel" aria-labelledby="tool-tab-french">
+          <div class="tab-pane" id="tab-french" role="tabpanel" aria-labelledby="tool-tab-french" aria-labelledby="tool-tab-french">
             <div class="pane-header">
               <h3>Francesinha & Pontas</h3>
               <label class="toggle-chip">
@@ -344,7 +354,7 @@
           </div>
 
           <!-- ABA 5: ESTAMPAS (PATTERNS) -->
-          <div class="tab-pane" id="tab-patterns" role="tabpanel" aria-labelledby="tool-tab-patterns">
+          <div class="tab-pane" id="tab-patterns" role="tabpanel" aria-labelledby="tool-tab-patterns" aria-labelledby="tool-tab-patterns">
             <div class="pane-header">
               <h3>Estampas & Texturas</h3>
               <label class="toggle-chip">
@@ -380,12 +390,12 @@
           </div>
 
           <!-- ABA 6: PINCÉIS & GLITTER -->
-          <div class="tab-pane" id="tab-brushes" role="tabpanel" aria-labelledby="tool-tab-brushes">
+          <div class="tab-pane" id="tab-brushes" role="tabpanel" aria-labelledby="tool-tab-brushes" aria-labelledby="tool-tab-brushes">
             <div class="pane-header">
               <h3>Pincéis & Glitter</h3>
               <button type="button" id="btnZoomForBrush" class="mini-btn primary-soft">🔍 Dar Zoom no Dedo</button>
             </div>
-            <p class="helper-text">Arraste diretamente sobre a unha para pintar ou espalhar glitter!</p>
+            
 
             <div class="brush-grid" id="brushGrid">
               <button type="button" class="brush-card active" data-brush="smooth">
@@ -441,7 +451,7 @@
           </div>
 
           <!-- ABA 7: ADESIVOS & JOIAS -->
-          <div class="tab-pane" id="tab-stickers" role="tabpanel" aria-labelledby="tool-tab-stickers">
+          <div class="tab-pane" id="tab-stickers" role="tabpanel" aria-labelledby="tool-tab-stickers" aria-labelledby="tool-tab-stickers">
             <div class="pane-header">
               <h3>Adesivos & Pedrarias</h3>
               <span class="badge-tip">Clique para colar</span>
@@ -451,12 +461,12 @@
               ⭐ Criar Meu Próprio Adesivo
             </button>
 
-            <p class="helper-text">Escolha um adesivo abaixo para colar na unha atual. No canvas, arraste para mover!</p>
+            
             <div class="sticker-gallery" id="stickerGallery"></div>
           </div>
 
           <!-- ABA 8: MÃO E CENÁRIO -->
-          <div class="tab-pane" id="tab-hand" role="tabpanel" aria-labelledby="tool-tab-hand">
+          <div class="tab-pane" id="tab-hand" role="tabpanel" aria-labelledby="tool-tab-hand" aria-labelledby="tool-tab-hand">
             <div class="pane-header">
               <h3>Tom de Pele & Cenário</h3>
             </div>
@@ -476,6 +486,7 @@
             </div>
           </div>
         </div>
+        </section>
       </aside>
     </main>
   </div>
@@ -706,6 +717,19 @@
           <button type="button" id="confirmCancelBtn" class="mini-btn">Cancelar</button>
           <button type="button" id="confirmOkBtn" class="mini-btn danger-soft">Confirmar</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AJUDA CONTEXTUAL: só aparece quando a criança toca em ? -->
+  <div class="modal-backdrop hidden" id="toolHelpModal" role="dialog" aria-modal="true" aria-labelledby="toolHelpTitle">
+    <div class="modal-card modal-sm tool-help-modal">
+      <div class="modal-header">
+        <h2 id="toolHelpTitle">Como usar</h2>
+        <button type="button" class="modal-close" data-close-modal="toolHelpModal" aria-label="Fechar ajuda">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="toolHelpContent" class="tool-help-content"></div>
       </div>
     </div>
   </div>
